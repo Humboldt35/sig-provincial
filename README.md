@@ -10,9 +10,9 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 - Selección de polígonos, resaltado y zoom automático.
 - Estructura preparada para incorporar capas temáticas.
 
-**Importante:** esta entrega es el esqueleto funcional del visor. El archivo `partidos.geojson` es un marcador vacío; todavía no contiene los polígonos oficiales. Por eso el mapa muestra el fondo cartográfico y un aviso de cartografía pendiente.
+**Estado actual:** el visor incluye una cartografía atribuida a ARBA. El GeoJSON contiene 143 polígonos: 135 partidos y 8 sectores insulares representados por separado. El visor usa el nombre de municipio para las etiquetas y la búsqueda.
 
-## Incorporar los 135 partidos
+## Actualizar la cartografía
 
 1. Abrir el catálogo oficial de Datos Abiertos de la Provincia:  
    https://catalogo.datos.gba.gob.ar/dataset/partidos
@@ -20,10 +20,11 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 3. Descomprimir el ZIP en la computadora.
 4. Dentro del contenido, localizar el archivo `.geojson`.
 5. Renombrarlo exactamente `partidos.geojson`.
-6. Reemplazar el archivo marcador `partidos.geojson` en la raíz del repositorio por el archivo descargado.
+6. Reemplazar `partidos.geojson` en la raíz del repositorio por el archivo descargado.
 7. Subir los cambios al repositorio de GitHub.
 
 El visor intenta leer `partidos.geojson` automáticamente. Los nombres de los campos de atributos pueden variar; el código contempla varios nombres habituales, pero habrá que comprobarlos al recibir el archivo oficial.
+El GeoJSON actual contiene códigos `municipio_id` repetidos entre algunos partidos y sus sectores insulares, y también entre Chascomús y Lezama. Verificar el identificador con la fuente antes de usarlo para unir indicadores.
 
 ## Publicar en GitHub Pages
 

@@ -18,7 +18,7 @@ const results = document.getElementById('searchResults');
 
 function getPartyName(feature) {
   const p = feature.properties || {};
-  const keys = ['partido','Partido','nombre','Nombre','NAM','nam','name','NOMBRE','nom'];
+  const keys = ['partido','Partido','nombre','Nombre','NAM','nam','name','NOMBRE','nom','municipio_nombre'];
   for (const key of keys) if (p[key] !== undefined && p[key] !== null && String(p[key]).trim()) return String(p[key]).trim();
   return 'Partido sin nombre';
 }
@@ -72,8 +72,10 @@ fetch('partidos.geojson')
     partyLayer = L.geoJSON(data, {style:()=>styleDefault,onEachFeature}).addTo(map);
     map.fitBounds(partyLayer.getBounds(), {padding:[20,20]});
     notice.style.display='none';
-    status.textContent = `${parties.length} unidades territoriales cargadas`;
-    document.querySelector('.map-subtitle').textContent = `División político-administrativa · ${parties.length} entidades cargadas`;
+    const islandCount = parties.filter(feature => normalize(getPartyName(feature)).startsWith('islas ')).length;
+    const partyCount = parties.length - islandCount;
+    status.textContent = `${partyCount} partidos${islandCount ? ` y ${islandCount} sectores insulares` : ''} cargados`;
+    document.querySelector('.map-subtitle').textContent = `División político-administrativa · ${partyCount} partidos`;
   })
   .catch(err => {
     status.textContent = 'Pendiente: incorporar GeoJSON';
