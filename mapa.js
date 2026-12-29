@@ -64,8 +64,8 @@ function renderResults(query) {
 }
 search.addEventListener('input', e => renderResults(e.target.value));
 
-fetch('datos/partidos.geojson')
-  .then(response => { if (!response.ok) throw new Error('No se encontró datos/partidos.geojson'); return response.json(); })
+fetch('partidos.geojson')
+  .then(response => { if (!response.ok) throw new Error('No se encontró partidos.geojson'); return response.json(); })
   .then(data => {
     if (!data.features || !data.features.length) throw new Error('El archivo GeoJSON todavía no contiene polígonos.');
     parties = data.features;

@@ -10,7 +10,7 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 - Selección de polígonos, resaltado y zoom automático.
 - Estructura preparada para incorporar capas temáticas.
 
-**Importante:** esta entrega es el esqueleto funcional del visor. El archivo `datos/partidos.geojson` es un marcador vacío; todavía no contiene los polígonos oficiales. Por eso el mapa muestra el fondo cartográfico y un aviso de cartografía pendiente.
+**Importante:** esta entrega es el esqueleto funcional del visor. El archivo `partidos.geojson` es un marcador vacío; todavía no contiene los polígonos oficiales. Por eso el mapa muestra el fondo cartográfico y un aviso de cartografía pendiente.
 
 ## Incorporar los 135 partidos
 
@@ -20,10 +20,10 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 3. Descomprimir el ZIP en la computadora.
 4. Dentro del contenido, localizar el archivo `.geojson`.
 5. Renombrarlo exactamente `partidos.geojson`.
-6. Reemplazar el archivo marcador que está en la carpeta `datos/` por el archivo descargado.
+6. Reemplazar el archivo marcador `partidos.geojson` en la raíz del repositorio por el archivo descargado.
 7. Subir los cambios al repositorio de GitHub.
 
-El visor intenta leer `datos/partidos.geojson` automáticamente. Los nombres de los campos de atributos pueden variar; el código contempla varios nombres habituales, pero habrá que comprobarlos al recibir el archivo oficial.
+El visor intenta leer `partidos.geojson` automáticamente. Los nombres de los campos de atributos pueden variar; el código contempla varios nombres habituales, pero habrá que comprobarlos al recibir el archivo oficial.
 
 ## Publicar en GitHub Pages
 
