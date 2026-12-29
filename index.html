@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="SIG Provincial – Análisis Territorial y Gestión del Riesgo de la Provincia de Buenos Aires.">
+  <title>SIG Provincial | Análisis Territorial y Gestión del Riesgo</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">SIG</div>
+    <div class="brand">
+      <div class="brand-title">SIG PROVINCIAL</div>
+      <div class="brand-subtitle">ANÁLISIS TERRITORIAL Y GESTIÓN DEL RIESGO</div>
+    </div>
+    <div class="header-tag">PROVINCIA DE BUENOS AIRES · ARGENTINA</div>
+  </header>
+
+  <main class="workspace">
+    <aside class="sidebar">
+      <div class="intro">
+        <p class="eyebrow">VISOR GEOGRÁFICO</p>
+        <h1>Información territorial</h1>
+        <p class="muted">Exploración provincial por partido y consulta de capas temáticas.</p>
+      </div>
+
+      <section class="control-group">
+        <label for="partySearch">Buscar partido</label>
+        <input id="partySearch" type="search" placeholder="Escribí el nombre del partido…" autocomplete="off">
+        <div id="searchResults" class="search-results" aria-live="polite"></div>
+      </section>
+
+      <section class="control-group">
+        <div class="section-heading">Capas de información</div>
+        <label class="layer-option"><input type="checkbox" id="layerPartidos" checked disabled><span><b>Partidos</b><small>Límites político-administrativos</small></span></label>
+        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Hidrografía</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
+        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Inundaciones</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
+        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Incendios</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
+        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Población y vulnerabilidad</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
+        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Infraestructura crítica</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
+        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Incidentes y emergencias</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
+      </section>
+
+      <section class="selection-card" id="selectionCard">
+        <div class="section-heading">Partido seleccionado</div>
+        <div id="selectedName" class="selected-name">Ninguno</div>
+        <p id="selectedInfo" class="muted small">Seleccioná un polígono en el mapa o buscá un partido.</p>
+      </section>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span>
+        <span id="dataStatus">Preparando cartografía…</span>
+      </div>
+    </aside>
+
+    <section class="map-area">
+      <div class="map-toolbar">
+        <div>
+          <div class="map-title">Provincia de Buenos Aires</div>
+          <div class="map-subtitle">División político-administrativa · 135 partidos</div>
+        </div>
+        <button id="resetView" class="reset-button" type="button">Vista provincial</button>
+      </div>
+      <div id="map" role="application" aria-label="Mapa interactivo de la provincia de Buenos Aires"></div>
+      <div class="map-legend"><span class="legend-swatch"></span> Límites de partidos</div>
+      <div id="loadingNotice" class="notice">
+        <strong>Cartografía pendiente de incorporar</strong>
+        <span>El visor ya está preparado. Para mostrar los 135 partidos, agregá el archivo GeoJSON oficial en <code>datos/partidos.geojson</code>. Las instrucciones están en el README.</span>
+      </div>
+      <div class="attribution">Cartografía base: © OpenStreetMap · Visor desarrollado con Leaflet.</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>SIG Provincial · Versión inicial de desarrollo</span>
+    <span>Fuentes y metadatos deberán consignarse en cada capa temática.</span>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="js/mapa.js"></script>
+</body>
+</html>
