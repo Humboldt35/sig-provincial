@@ -10,7 +10,7 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 - Selección de polígonos, resaltado y zoom automático.
 - Estructura preparada para incorporar capas temáticas.
 
-**Estado actual:** el GeoJSON atribuido a ARBA contiene 143 elementos: 135 partidos y 8 sectores insulares separados. Al cargarlo, el visor agrega cada sector insular a la geometría multipoligonal de su partido padre, y muestra 135 partidos en el mapa y la búsqueda.
+**Estado actual:** el visor publica 135 partidos en `partidos.geojson`, con las islas ya unidas a su partido. No reemplazarlo directamente por la descarga de ARBA (143 elementos): primero hay que unir las islas, agregar `codigo_indec` y simplificar.
 
 ## Actualizar la cartografía
 
@@ -24,7 +24,7 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 7. Subir los cambios al repositorio de GitHub.
 
 El visor intenta leer `partidos.geojson` automáticamente. Los nombres de los campos de atributos pueden variar; el código contempla varios nombres habituales, pero habrá que comprobarlos al recibir el archivo oficial.
-El visor genera la clave canónica `partido_key` a partir del nombre normalizado y la usa para agrupar los sectores insulares. El campo original `municipio_id` se conserva, pero en esta versión está repetido entre partidos y sus islas, y también entre Chascomús y Lezama. Para unir indicadores del proyecto, usar `partido_key`; no usar `municipio_id` hasta verificarlo con la fuente oficial.
+Para cruzar indicadores usar `codigo_indec` (texto de 5 dígitos; Chascomús 06218 y Lezama 06466). No usar `municipio_id`, que repite 6217 en ambos.
 
 ## Publicar en GitHub Pages
 
@@ -53,3 +53,7 @@ El visor genera la clave canónica `partido_key` a partir del nombre normalizado
 ## Seguridad y alcance
 
 No incorporar datos personales, información operativa restringida, ubicaciones sensibles ni registros internos no autorizados. GitHub Pages publica los archivos de forma accesible por Internet.
+
+## Cambios en la cartografía publicada
+
+`partidos.geojson` es una versión simplificada (mapshaper, 10 %) para visualización, con las islas ya unidas a su partido y el campo `codigo_indec`. No usar para mediciones ni análisis espacial: el original de ARBA está en `datos_originales/`.

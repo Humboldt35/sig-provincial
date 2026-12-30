@@ -1,7 +1,7 @@
 const map = L.map('map', {zoomControl:true, scrollWheelZoom:true}).setView([-36.6,-60.2], 6);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
-  attribution: '&copy; OpenStreetMap contributors'
+  attribution: '&copy; OpenStreetMap contributors · Partidos: ARBA (CC BY 4.0), geometría simplificada'
 }).addTo(map);
 
 const provinceBounds = L.latLngBounds([[-41.2,-63.5],[-33.2,-56.5]]);
@@ -10,7 +10,6 @@ const styleHover = {color:'#173f55', weight:2.2, fillColor:'#78a9a4', fillOpacit
 let partyLayer = null;
 let parties = [];
 let selectedLayer = null;
-let islandCount = 0;
 
 const status = document.getElementById('dataStatus');
 const notice = document.getElementById('loadingNotice');
@@ -24,47 +23,13 @@ function getPartyName(feature) {
   return 'Partido sin nombre';
 }
 function normalize(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(); }
-function getPartyKey(feature) {
-  const properties = feature.properties || {};
-  const name = properties.partido_key || getPartyName(feature).replace(/^Islas(?: de)?\s+/i, '');
-  return normalize(name).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-function groupIslandFeatures(features) {
-  const partiesByKey = new Map();
-  const islands = [];
-  for (const feature of features) {
-    if (normalize(getPartyName(feature)).startsWith('islas ')) {
-      islands.push(feature);
-      continue;
-    }
-    const key = getPartyKey(feature);
-    if (partiesByKey.has(key)) throw new Error(`Partido duplicado: ${getPartyName(feature)}`);
-    feature.properties = feature.properties || {};
-    feature.properties.partido_key = key;
-    feature.properties.sectores_insulares = [];
-    partiesByKey.set(key, feature);
-  }
-  for (const island of islands) {
-    const key = getPartyKey(island);
-    const party = partiesByKey.get(key);
-    if (!party) throw new Error(`No se encontró el partido para ${getPartyName(island)}`);
-    if (party.geometry.type !== 'MultiPolygon' || island.geometry.type !== 'MultiPolygon') {
-      throw new Error(`Geometría inesperada para ${getPartyName(island)}`);
-    }
-    party.geometry.coordinates.push(...island.geometry.coordinates);
-    party.properties.sectores_insulares.push(getPartyName(island));
-  }
-  islandCount = islands.length;
-  return Array.from(partiesByKey.values());
-}
-
 function selectFeature(layer, feature) {
   if (selectedLayer) partyLayer.resetStyle(selectedLayer);
   selectedLayer = layer;
   layer.setStyle({color:'#173f55',weight:2.8,fillColor:'#e0a84c',fillOpacity:0.62});
   const name = getPartyName(feature);
   document.getElementById('selectedName').textContent = name;
-  document.getElementById('selectedInfo').textContent = 'Partido seleccionado en el mapa. Las fichas e indicadores se incorporarán en próximas etapas.';
+  document.getElementById('selectedInfo').textContent = [`Código INDEC: ${feature.properties.codigo_indec}`, ...feature.properties.sectores_insulares].join(' · ');
   if (layer.getBounds) map.fitBounds(layer.getBounds(), {padding:[35,35],maxZoom:10});
 }
 function onEachFeature(feature, layer) {
@@ -102,15 +67,16 @@ fetch('partidos.geojson')
   .then(response => { if (!response.ok) throw new Error('No se encontró partidos.geojson'); return response.json(); })
   .then(data => {
     if (!data.features || !data.features.length) throw new Error('El archivo GeoJSON todavía no contiene polígonos.');
-    parties = groupIslandFeatures(data.features);
-    partyLayer = L.geoJSON({...data,features:parties}, {style:()=>styleDefault,onEachFeature}).addTo(map);
+    parties = data.features;
+    partyLayer = L.geoJSON(data, {style:()=>styleDefault,onEachFeature}).addTo(map);
     map.fitBounds(partyLayer.getBounds(), {padding:[20,20]});
     notice.style.display='none';
-    status.textContent = `${parties.length} partidos${islandCount ? ` (${islandCount} sectores insulares integrados)` : ''} cargados`;
+    status.textContent = `${parties.length} partidos cargados`;
     document.querySelector('.map-subtitle').textContent = `División político-administrativa · ${parties.length} partidos`;
   })
   .catch(err => {
-    status.textContent = 'Pendiente: incorporar GeoJSON';
+    status.textContent = 'No se cargaron los partidos';
+    notice.textContent = 'No se pudieron cargar los partidos. Recargá la página; si sigue igual, revisá que partidos.geojson esté publicado.';
     console.info('SIG Provincial:', err.message);
   });
 
