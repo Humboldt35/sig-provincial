@@ -4,22 +4,23 @@
   "capas": [
    {
     "nombre": "Zonas de Defensa Civil",
+    "tipo": "zonas",
     "archivo": "zonas_dc.geojson",
-    "color": "#555555",
+    "color": "#1f3464",
     "campo": "zona_dc",
     "colores": {
-     "I": "#8fd3c7",
-     "II": "#f5ee8c",
-     "III": "#bcb6d9",
-     "IV": "#f4948a",
-     "V": "#f7b96b",
-     "VI": "#b3d96b",
-     "VII": "#f4bfd8",
-     "VIII": "#c4c4c4",
-     "IX": "#8fb8d6",
-     "X": "#c48ac6",
-     "XI": "#c5e6bd",
-     "XII": "#ffe566"
+     "I": "#8fd0e4",
+     "II": "#a8dbb8",
+     "III": "#8fd0e4",
+     "IV": "#f3d9a4",
+     "V": "#a8dbb8",
+     "VI": "#8fd0e4",
+     "VII": "#cdb8da",
+     "VIII": "#cdb8da",
+     "IX": "#cdb8da",
+     "X": "#a8dbb8",
+     "XI": "#cdb8da",
+     "XII": "#f3d9a4"
     }
    },
    {

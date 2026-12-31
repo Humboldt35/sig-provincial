@@ -61,7 +61,7 @@ function selectFeature(layer, feature) {
 }
 function onEachFeature(feature, layer) {
   const name = getPartyName(feature);
-  layer.bindTooltip(() => coropleta ? `${name}: ${formato(valor(feature, coropleta), coropleta)}` : name, {sticky:true});
+  layer.bindTooltip(() => (coropleta ? `${name}: ${formato(valor(feature, coropleta), coropleta)}` : name) + ([...activas].some(c => c.tipo === 'zonas') ? ` · Zona ${feature.properties.zona_dc}` : ''), {sticky:true});
   layer.on({
     mouseover: () => { if (layer !== selectedLayer) layer.setStyle(coropleta ? {color:'#000000', weight:2.2} : styleHover); },
     mouseout: () => { if (layer !== selectedLayer) partyLayer.resetStyle(layer); },
@@ -119,7 +119,7 @@ document.getElementById('resetView').addEventListener('click', () => {
   search.value=''; results.innerHTML=''; guardarEstado();
 });
 
-// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, wms (GeoServer), alertas (SMN, ver alertas.js).
+// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, zonas (polígonos con número), wms (GeoServer), alertas (SMN, ver alertas.js).
 // Sin tipo, se usa el comportamiento original (color fijo o por campo).
 const panel = document.getElementById('capas');
 const casillas = new Map(); // capa -> casilla
@@ -162,6 +162,11 @@ async function crearCapa(c) {
   if (c.tipo === 'wms') return L.tileLayer.wms(c.servicio, {pane:'areas', layers:c.capa, format:'image/png', transparent:true, opacity:0.75});
   const datos = await leer(c.archivo);
   if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
+  if (c.tipo === 'zonas') {
+    // Número de zona en el punto interior guardado en "rotulo", para que no caiga fuera del polígono.
+    const rotulos = datos.features.map(f => L.tooltip(f.properties.rotulo, {permanent:true, direction:'center', className:'rotulo', content:f.properties[c.campo]}));
+    return L.layerGroup([L.geoJSON(datos, {pane:'areas', interactive:false, style: f => ({renderer:lienzo, color:c.color, weight:2, lineJoin:'round', fillColor:c.colores[f.properties[c.campo]], fillOpacity:0.6})}), ...rotulos]);
+  }
   if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => L.circleMarker(p, {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:c.color, fillOpacity:1}).bindTooltip(rotuloPunto(c, f.properties))});
   return L.geoJSON(datos, {interactive: !c.colores,
     style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
@@ -187,6 +192,7 @@ function dibujarLeyenda() {
       agregar(caja, 'b', c.nombre); const m = agregar(caja, 'img'); m.alt = 'Referencias de ' + c.nombre; m.onerror = () => m.remove();
       m.src = c.servicio + '?' + new URLSearchParams({service:'WMS', version:'1.1.1', request:'GetLegendGraphic', format:'image/png', layer:c.capa}); return;
     }
+    if (c.tipo === 'zonas') { fila('#ffffff', c.nombre + ', con su número', 'zona'); return; }
     if (c.tipo === 'poligono' && c.colores) { agregar(caja, 'b', c.nombre); Object.entries(c.colores).forEach(([categoria, color]) => fila(color, categoria)); }
     else fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : '');
   });
