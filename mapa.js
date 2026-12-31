@@ -63,7 +63,7 @@ function renderResults(query) {
 }
 search.addEventListener('input', e => renderResults(e.target.value));
 
-fetch('partidos.geojson')
+fetch('partidos.geojson', {cache: 'no-cache'})
   .then(response => { if (!response.ok) throw new Error('No se encontró partidos.geojson'); return response.json(); })
   .then(data => {
     if (!data.features || !data.features.length) throw new Error('El archivo GeoJSON todavía no contiene polígonos.');
@@ -95,7 +95,7 @@ const panel = document.getElementById('capas');
 function agregar(padre, etiqueta, texto) {
   const e = document.createElement(etiqueta); e.textContent = texto || ''; padre.appendChild(e); return e;
 }
-fetch('capas.json').then(r => r.json()).then(grupos => grupos.forEach(g => {
+fetch('capas.json', {cache: 'no-cache'}).then(r => r.json()).then(grupos => grupos.forEach(g => {
   const d = agregar(panel, 'details'); d.open = g.grupo === 'Territorio';
   agregar(d, 'summary', g.grupo);
   g.capas.forEach(c => {
@@ -106,7 +106,7 @@ fetch('capas.json').then(r => r.json()).then(grupos => grupos.forEach(g => {
       if (!i.checked) { if (capa) map.removeLayer(capa); return; }
       try {
         if (!capa) {
-          const r = await fetch(c.archivo); if (!r.ok) throw new Error();
+          const r = await fetch(c.archivo, {cache: 'no-cache'}); if (!r.ok) throw new Error();
           capa = L.geoJSON(await r.json(), {interactive: !c.colores,
             style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
             onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },
