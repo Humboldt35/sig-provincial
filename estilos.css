@@ -60,3 +60,5 @@ button:focus-visible,summary:focus-visible,.tabla-marco:focus-visible{outline:3p
 #alertas summary{border:0;padding:6px 0;font-size:13px}#pronostico #windy{flex:1 0 420px}
 #selectedAlerts p{margin:10px 0 0;padding:8px 10px;border:2px solid;border-radius:6px;background:#fff;font-size:12px;line-height:1.45;color:#111}
 @media(max-width:760px){.acciones{flex-wrap:wrap;justify-content:flex-end}.map-title{display:none}.acciones .reset-button{padding:8px 9px;white-space:nowrap}}
+
+@media(max-width:760px){nav{gap:2px;margin-left:-8px}nav button{font-size:12px;padding:8px;white-space:nowrap}.acciones{gap:5px}.acciones button{font-size:10px;padding:7px 8px;white-space:nowrap}}
