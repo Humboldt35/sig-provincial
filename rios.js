@@ -54,7 +54,7 @@ function dibujarRios() {
     grupoRios.clearLayers();
     const orden = ['viejo', 'sinNivel', 'normal', 'alerta', 'evacuacion']; // las más altas quedan arriba
     [...(rios?.estaciones || [])].sort((x, y) => orden.indexOf(estadoRio(x)) - orden.indexOf(estadoRio(y))).forEach(e => {
-      const m = L.circleMarker([e.lat, e.lon], {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:ESTADO_RIO[estadoRio(e)].color, fillOpacity:1}).bindTooltip(rotuloRio(e));
+      const m = marca([e.lat, e.lon], ESTADO_RIO[estadoRio(e)].color, estadoRio(e) === 'viejo' ? '' : e.tendencia, 'rio', orden.indexOf(estadoRio(e)) * 1000).bindTooltip(rotuloRio(e));
       m.idEstacion = e.id; m.addTo(grupoRios);
     });
   }
