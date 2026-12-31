@@ -67,6 +67,17 @@
   "grupo": "Amenazas",
   "capas": [
    {
+    "nombre": "Alertas vigentes del SMN",
+    "tipo": "alertas",
+    "archivo": "https://raw.githubusercontent.com/humboldt35/sig-provincial/alertas-smn/alertas_smn.json",
+    "color": "#f2c62b",
+    "fuente": "Servicio Meteorológico Nacional (CC BY 4.0, según declara su canal de alertas)",
+    "fecha": "se leen cada media hora, con posibles demoras",
+    "descargado": "automática",
+    "url": "https://ssl.smn.gob.ar/CAP/AR.php",
+    "nota": "Los colores siguen la severidad que informa el canal: moderada en amarillo, severa en naranja y extrema en rojo. No confirmamos que siempre coincidan con el nivel que publica el SMN en su sitio. El canal a veces falla: confirmá en smn.gob.ar."
+   },
+   {
     "nombre": "Inundaciones registradas",
     "tipo": "coropleta",
     "archivo": "indicadores.json",

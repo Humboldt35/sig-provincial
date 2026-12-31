@@ -28,6 +28,8 @@ function mostrarFicha(feature) {
   const p = feature.properties;
   document.getElementById('selectedInfo').textContent = [`Código INDEC: ${p.codigo_indec}`, `Zona de Defensa Civil ${p.zona_dc}`, ...p.sectores_insulares].join(' · ');
   const dl = document.getElementById('selectedData'); dl.innerHTML = '';
+  const avisos = document.getElementById('selectedAlerts'); avisos.innerHTML = '';
+  alertasDePartido(p.codigo_indec).forEach(a => { const e = agregar(avisos, 'p', `${a.tipo} del SMN: ${a.titular || a.evento}. ${periodo(a)}.`); e.style.borderColor = COLOR_ALERTA[a.severidad] || '#838383'; });
   if (indicadores) coropletas.forEach(c => { agregar(dl, 'dt', c.nombre); agregar(dl, 'dd', formato(valor(feature, c), c)); });
 }
 function pintarPartidos() {
@@ -113,11 +115,11 @@ document.getElementById('resetView').addEventListener('click', () => {
   selectedLayer = null;
   document.getElementById('selectedName').textContent='Ninguno';
   document.getElementById('selectedInfo').textContent='Seleccioná un polígono en el mapa o buscá un partido.';
-  document.getElementById('selectedData').innerHTML='';
+  document.getElementById('selectedData').innerHTML=''; document.getElementById('selectedAlerts').innerHTML='';
   search.value=''; results.innerHTML=''; guardarEstado();
 });
 
-// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, wms (GeoServer).
+// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, wms (GeoServer), alertas (SMN, ver alertas.js).
 // Sin tipo, se usa el comportamiento original (color fijo o por campo).
 const panel = document.getElementById('capas');
 const casillas = new Map(); // capa -> casilla
@@ -156,6 +158,7 @@ function rotuloPunto(c, p) {
   return caja;
 }
 async function crearCapa(c) {
+  if (c.tipo === 'alertas') return capaAlertas();
   if (c.tipo === 'wms') return L.tileLayer.wms(c.servicio, {pane:'areas', layers:c.capa, format:'image/png', transparent:true, opacity:0.75});
   const datos = await leer(c.archivo);
   if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
@@ -175,6 +178,11 @@ function dibujarLeyenda() {
     if (parties.some(f => valor(f, c) == null)) fila('#ffffff', c.sinDato);
   } else fila('', 'Límites de partidos');
   activas.forEach(c => {
+    if (c.tipo === 'alertas') {
+      const niveles = [...new Set(vigentes().filter(a => a.geometria).map(a => a.severidad))];
+      agregar(caja, 'b', c.nombre); niveles.forEach(n => fila(COLOR_ALERTA[n], 'Severidad: ' + n.toLowerCase()));
+      if (!niveles.length) agregar(caja, 'small', problemaAlertas() ? 'Sin datos confiables' : 'Ninguna en la provincia'); return;
+    }
     if (c.tipo === 'wms') {
       agregar(caja, 'b', c.nombre); const m = agregar(caja, 'img'); m.alt = 'Referencias de ' + c.nombre; m.onerror = () => m.remove();
       m.src = c.servicio + '?' + new URLSearchParams({service:'WMS', version:'1.1.1', request:'GetLegendGraphic', format:'image/png', layer:c.capa}); return;
@@ -195,6 +203,7 @@ function listarFuentes(grupos) {
 leer('capas.json').then(grupos => {
   coropletas = grupos.flatMap(g => g.capas).filter(c => c.tipo === 'coropleta');
   listarFuentes(grupos);
+  const smn = grupos.flatMap(g => g.capas).find(c => c.tipo === 'alertas'); if (smn) iniciarAlertas(smn);
   // Los valores se leen al inicio porque también alimentan la ficha del partido.
   leer('indicadores.json').then(d => { indicadores = d; pintarPartidos(); dibujarTabla(); }).catch(() => {});
   grupos.forEach(g => {

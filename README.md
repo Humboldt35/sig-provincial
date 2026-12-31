@@ -52,6 +52,16 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 - `nota`: aclaración que se ve con el botón **i** de la capa y en la vista **Metodología**.
 - `"archivo": null`: la capa figura como "en preparación".
 
+## Alertas del SMN
+
+`.github/workflows/alertas-smn.yml` lee cada media hora el canal de alertas del SMN con `scripts/alertas_smn.py` y guarda el resultado en la rama `alertas-smn`, que contiene un solo archivo y se reemplaza en cada lectura. No modifica `main`.
+
+- Empieza a funcionar cuando el archivo está en `main`. Para la primera lectura: **Actions → Alertas del SMN → Run workflow**.
+- Si la subida falla por permisos: **Settings → Actions → General → Workflow permissions → Read and write permissions**.
+- GitHub puede demorar las lecturas, y las suspende tras 60 días sin actividad en el repositorio. Con más de 3 horas sin lectura, el visor avisa que puede faltar información.
+- Si el canal falla o viene vacío, el visor lo dice y no informa "sin alertas".
+- El manejo de las fallas del canal se basa en lo documentado por el [Observatorio Necochea](https://github.com/observatorio-necochea/mapa) (licencia MIT).
+
 ## Fuentes y atribución
 
 - Límites de partidos: ARBA, Gobierno de la Provincia de Buenos Aires, catálogo Datos Abiertos PBA. Licencia informada: Creative Commons Atribución 4.0. Consultar metadatos y versión al descargar: https://catalogo.datos.gba.gob.ar/dataset/partidos

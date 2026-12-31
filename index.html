@@ -7,12 +7,12 @@
   <title>SIG Provincial | Análisis Territorial y Gestión del Riesgo</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;600;800&display=swap">
-  <link rel="stylesheet" href="estilos.css?v=7">
+  <link rel="stylesheet" href="estilos.css?v=8">
 </head>
 <body>
   <header class="topbar">
     <div><div class="brand-title">Provincia de Buenos Aires</div><div class="brand-subtitle">SIG para el análisis y la gestión de riesgos</div></div>
-    <nav><button data-vista="mapa" aria-pressed="true">Mapa</button><button data-vista="datos" aria-pressed="false">Datos</button><button data-vista="pronostico" aria-pressed="false">Pronóstico</button><button data-vista="fuentes" aria-pressed="false">Metodología</button></nav>
+    <nav><button data-vista="mapa" aria-pressed="true">Mapa</button><button data-vista="datos" aria-pressed="false">Datos</button><button data-vista="pronostico" aria-pressed="false">Alertas y pronóstico</button><button data-vista="fuentes" aria-pressed="false">Metodología</button></nav>
   </header>
 
   <main class="workspace">
@@ -35,6 +35,7 @@
         <div class="section-heading">Partido seleccionado</div>
         <div id="selectedName" class="selected-name">Ninguno</div>
         <p id="selectedInfo" class="muted small">Seleccioná un polígono en el mapa o buscá un partido.</p>
+        <div id="selectedAlerts"></div>
         <dl id="selectedData"></dl>
       </section>
 
@@ -50,7 +51,7 @@
           <div class="map-title">Provincia de Buenos Aires</div>
           <div class="map-subtitle">División político-administrativa · 135 partidos</div>
         </div>
-        <div class="acciones"><button id="compartir" class="reset-button" type="button">Copiar enlace</button><button id="resetView" class="reset-button" type="button">Vista provincial</button></div>
+        <div class="acciones"><button id="verAlertas" class="reset-button" type="button" hidden></button><button id="compartir" class="reset-button" type="button">Copiar enlace</button><button id="resetView" class="reset-button" type="button">Vista provincial</button></div>
       </div>
       <div id="datos" class="vista" hidden>
         <div class="datos-cabeza"><div><h2>Datos por partido</h2><p>Tocá un encabezado para ordenar, o un partido para verlo en el mapa.</p></div><button id="descargar" class="reset-button" type="button">Descargar CSV</button></div>
@@ -61,6 +62,7 @@
           <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Ver alertas del SMN</a>
           <a href="https://www.smn.gob.ar" target="_blank" rel="noopener">Ver pronóstico del SMN</a>
           <span>El mapa de abajo es de Windy y sirve como complemento.</span></div>
+        <div id="alertas" aria-live="polite"></div>
         <iframe id="windy" title="Modelo meteorológico de Windy"></iframe>
       </div>
       <div id="fuentes" class="vista" hidden><h2>Cómo leer este mapa</h2>
@@ -70,7 +72,7 @@
         <p>José C. Paz, San Miguel, Malvinas Argentinas, Hurlingham, Ituzaingó, Ezeiza, Presidente Perón, Punta Indio y Lezama se crearon después de 1970 y no tienen registros propios. Es probable que sus eventos figuren en el partido de origen.</p>
         <h3>En una emergencia</h3>
         <p>Seguí las indicaciones de Defensa Civil y los avisos del Servicio Meteorológico Nacional.</p>
-        <h2>Fuentes</h2><p>Partidos: ARBA, licencia CC BY 4.0. Geometría simplificada, con islas unidas y código INDEC.</p><p>Zonas de Defensa Civil: capa propia en shapefile, rearmada con los límites de ARBA. Vigencia a confirmar.</p><p>Mapa base: © colaboradores de OpenStreetMap.</p><p>Alertas y pronóstico oficiales: Servicio Meteorológico Nacional.</p><p>Mapa meteorológico complementario: Windy.com.</p><p>Versión en desarrollo. No reemplaza los avisos oficiales.</p><h2>Capas temáticas</h2><p>Los rangos de color son propios de este visor.</p><div id="fuentesCapas"></div></div>
+        <h2>Fuentes</h2><p>Partidos: ARBA, licencia CC BY 4.0. Geometría simplificada, con islas unidas y código INDEC.</p><p>Zonas de Defensa Civil: capa propia en shapefile, rearmada con los límites de ARBA. Vigencia a confirmar.</p><p>Mapa base: © colaboradores de OpenStreetMap.</p><p>Pronóstico oficial: Servicio Meteorológico Nacional.</p><p>Mapa meteorológico complementario: Windy.com.</p><p>Versión en desarrollo. No reemplaza los avisos oficiales.</p><h2>Capas temáticas</h2><p>Los rangos de color son propios de este visor.</p><div id="fuentesCapas"></div></div>
       <div id="map" role="application" aria-label="Mapa interactivo de la provincia de Buenos Aires"></div>
       <div class="map-legend"><div><span class="legend-swatch"></span><span>Límites de partidos</span></div></div>
       <div id="loadingNotice" class="notice" role="status">Cargando partidos…</div>
@@ -80,6 +82,7 @@
   <footer class="footer">Emergencias: <b>911</b> · Bomberos <b>100</b> · Defensa Civil <b>103</b> · Salud <b>107</b></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="mapa.js?v=7"></script>
+  <script src="mapa.js?v=8"></script>
+  <script src="alertas.js?v=8"></script>
 </body>
 </html>
