@@ -41,3 +41,14 @@ summary{font-size:12px;font-weight:600;padding:8px 0;cursor:pointer;border-botto
 #fuentes h3{font-size:14px;margin:16px 0 4px}#fuentes p{max-width:75ch;margin:0 0 8px}#fuentes h2+p{margin-top:0}#fuentesCapas .muted{font-size:13px}
 @media(max-width:760px){.map-legend{left:auto;right:8px;max-width:158px;font-size:10px;padding:7px 9px}.map-legend div{padding:1px 0}}
 .map-legend{max-height:calc(100% - 110px);overflow-y:auto}.map-legend img{display:block;max-width:100%}
+
+.acciones{display:flex;gap:8px}
+.capa{display:flex;align-items:center}.capa label{flex:1}.capa button{flex:none;width:28px;height:28px;border:0;background:none;cursor:pointer;font:600 12px "Encode Sans",sans-serif;color:#304754}.capa button::first-letter{color:inherit}.capa button:hover,.capa button[aria-expanded=true]{background:#cae7ea;border-radius:50%}
+.capa-info{font-size:12px;line-height:1.5;color:#304754;background:#f3f7f8;border-radius:6px;padding:8px 10px;margin:2px 0 8px}
+button:focus-visible,summary:focus-visible,.tabla-marco:focus-visible{outline:3px solid #00aec3;outline-offset:1px}
+.vista h2{font-size:22px;margin:22px 0 8px;color:#111}.vista h2:first-child{margin-top:0}
+.datos-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}.datos-cabeza h2{margin:0 0 4px}.datos-cabeza p{margin:0}
+#datos:not([hidden]){display:flex;flex-direction:column}.tabla-marco{overflow:auto;flex:1;min-height:0;border:1px solid #dce4e8;border-radius:6px}
+#tabla{border-collapse:collapse;width:100%;font-size:13px}#tabla th,#tabla td{padding:7px 12px;text-align:right;border-bottom:1px solid #e6edf0;font-variant-numeric:tabular-nums}#tabla th{position:sticky;top:0;background:#cae7ea;vertical-align:bottom}#tabla th:first-child,#tabla td:first-child{text-align:left}
+#tabla button{border:0;background:none;padding:4px 0;font:inherit;text-align:inherit;cursor:pointer;color:#111}#tabla th button{font-weight:600}#tabla td button{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){nav{flex-wrap:wrap}.map-toolbar{padding:0 12px}.map-subtitle{display:none}.reset-button{padding:8px}.vista{padding:16px!important}#pronostico.vista{padding:0!important}}

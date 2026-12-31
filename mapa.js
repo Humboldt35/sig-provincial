@@ -54,7 +54,7 @@ function selectFeature(layer, feature) {
   layer.setStyle(estiloElegido()); layer.bringToFront();
   const name = getPartyName(feature);
   document.getElementById('selectedName').textContent = name;
-  mostrarFicha(feature);
+  mostrarFicha(feature); guardarEstado();
   if (layer.getBounds) map.fitBounds(layer.getBounds(), {padding:[35,35],maxZoom:10});
 }
 function onEachFeature(feature, layer) {
@@ -97,6 +97,7 @@ fetch('partidos.geojson', {cache: 'no-cache'})
     map.fitBounds(partyLayer.getBounds(), {padding:[20,20]});
     notice.style.display='none';
     status.textContent = `${parties.length} partidos cargados`;
+    restaurarEstado(); dibujarTabla();
     document.querySelector('.map-subtitle').textContent = `División político-administrativa · ${parties.length} partidos`;
   })
   .catch(err => {
@@ -113,12 +114,33 @@ document.getElementById('resetView').addEventListener('click', () => {
   document.getElementById('selectedName').textContent='Ninguno';
   document.getElementById('selectedInfo').textContent='Seleccioná un polígono en el mapa o buscá un partido.';
   document.getElementById('selectedData').innerHTML='';
-  search.value=''; results.innerHTML='';
+  search.value=''; results.innerHTML=''; guardarEstado();
 });
 
 // Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, wms (GeoServer).
 // Sin tipo, se usa el comportamiento original (color fijo o por campo).
 const panel = document.getElementById('capas');
+const casillas = new Map(); // capa -> casilla
+
+// El enlace guarda las capas encendidas y el partido elegido: #capas=...&partido=06609
+const clave = c => normalize(c.nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const inicial = new URLSearchParams(location.hash.slice(1));
+let restaurado = false;
+function guardarEstado() {
+  if (!restaurado) return;
+  const q = [], capas = [...casillas].filter(([, i]) => i.checked).map(([c]) => clave(c));
+  if (capas.length) q.push('capas=' + capas.join(','));
+  if (selectedLayer) q.push('partido=' + selectedLayer.feature.properties.codigo_indec);
+  history.replaceState(null, '', q.length ? '#' + q.join('&') : location.pathname + location.search);
+}
+function restaurarEstado() {
+  if (restaurado || !partyLayer || !casillas.size) return;
+  const pedidas = (inicial.get('capas') || '').split(',');
+  const partido = partyLayer.getLayers().find(l => l.feature.properties.codigo_indec === inicial.get('partido'));
+  restaurado = true;
+  casillas.forEach((i, c) => { if (pedidas.includes(clave(c)) && !i.disabled) { i.checked = true; i.closest('details').open = true; i.dispatchEvent(new Event('change')); } });
+  if (partido) selectFeature(partido, partido.feature);
+}
 // Los polígonos van en un lienzo que no recibe clics, para poder elegir el partido de abajo.
 Object.assign(map.createPane('areas').style, {zIndex:420, pointerEvents:'none'});
 const lienzo = L.canvas({pane:'areas'});
@@ -174,15 +196,20 @@ leer('capas.json').then(grupos => {
   coropletas = grupos.flatMap(g => g.capas).filter(c => c.tipo === 'coropleta');
   listarFuentes(grupos);
   // Los valores se leen al inicio porque también alimentan la ficha del partido.
-  leer('indicadores.json').then(d => { indicadores = d; pintarPartidos(); }).catch(() => {});
-  const casillas = new Map();
+  leer('indicadores.json').then(d => { indicadores = d; pintarPartidos(); dibujarTabla(); }).catch(() => {});
   grupos.forEach(g => {
     const d = agregar(panel, 'details'); d.open = ['Territorio', 'Amenazas'].includes(g.grupo);
     agregar(d, 'summary', g.grupo);
     g.capas.forEach(c => {
-      const l = agregar(d, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo && !c.servicio;
+      const fila = agregar(d, 'div'); fila.className = 'capa';
+      const l = agregar(fila, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo && !c.servicio;
       agregar(l, 'span', c.nombre + (i.disabled ? ' (en preparación)' : ''));
       casillas.set(c, i);
+      if (c.fuente) {
+        const b = agregar(fila, 'button', 'i'), t = agregar(d, 'p', [`Fuente: ${c.fuente}.`, `Datos: ${c.fecha}.`, c.nota].filter(Boolean).join(' '));
+        b.type = 'button'; b.setAttribute('aria-label', 'Información de ' + c.nombre); b.setAttribute('aria-expanded', 'false'); t.className = 'capa-info'; t.hidden = true;
+        b.addEventListener('click', () => { t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); });
+      }
       let capa;
       i.addEventListener('change', async () => {
         if (c.tipo === 'coropleta') {
@@ -190,25 +217,63 @@ leer('capas.json').then(grupos => {
             if (!indicadores) indicadores = await leer('indicadores.json');
             if (i.checked) coropletas.forEach(x => { if (x !== c) casillas.get(x).checked = false; });
             coropleta = coropletas.find(x => casillas.get(x).checked) || null;
-            pintarPartidos(); dibujarLeyenda();
+            pintarPartidos(); dibujarLeyenda(); guardarEstado();
           } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
           return;
         }
-        if (!i.checked) { if (capa) map.removeLayer(capa); activas.delete(c); dibujarLeyenda(); return; }
+        if (!i.checked) { if (capa) map.removeLayer(capa); activas.delete(c); dibujarLeyenda(); guardarEstado(); return; }
         try {
           if (!capa) capa = await crearCapa(c);
-          if (i.checked) { capa.addTo(map); if (c.tipo) activas.add(c); dibujarLeyenda(); }
+          if (i.checked) { capa.addTo(map); if (c.tipo) activas.add(c); dibujarLeyenda(); guardarEstado(); }
         } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
       });
     });
   });
+  restaurarEstado(); dibujarTabla();
 }).catch(() => agregar(panel, 'p', 'No se pudo leer capas.json.'));
 
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
-  const v = b.dataset.vista;
-  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  const p = document.getElementById('pronostico'), w = document.getElementById('windy');
+// Vista Datos: tabla de partidos, ordenable y descargable
+let orden = ['nombre', 1];
+const columnas = () => [...coropletas, {nombre:'Hospitales con internación', indicador:'hospitales', decimales:0, sinDato:'Sin dato'}, {nombre:'Cuarteles de bomberos', indicador:'cuarteles', decimales:0, sinDato:'Sin dato'}];
+function dibujarTabla() {
+  if (!indicadores || !parties.length || !coropletas.length) return;
+  const tabla = document.getElementById('tabla'), cols = columnas(), [k, sentido] = orden, porClave = cols.find(c => c.indicador === k);
+  const filas = [...parties].sort((a, b) => {
+    const nombre = getPartyName(a).localeCompare(getPartyName(b), 'es');
+    if (!porClave) return sentido * nombre;
+    const x = valor(a, porClave), y = valor(b, porClave);
+    return x == null ? (y == null ? nombre : 1) : y == null ? -1 : sentido * (x - y) || nombre;
+  });
+  tabla.innerHTML = '';
+  const cabeza = agregar(agregar(tabla, 'thead'), 'tr'), cuerpo = agregar(tabla, 'tbody');
+  [{nombre:'Partido', indicador:'nombre'}, ...cols].forEach(c => {
+    const th = agregar(cabeza, 'th'), activo = c.indicador === k, b = agregar(th, 'button', c.nombre + (c.unidad ? ` (${c.unidad})` : '') + (activo ? (sentido > 0 ? ' ↑' : ' ↓') : ''));
+    th.scope = 'col'; th.setAttribute('aria-sort', activo ? (sentido > 0 ? 'ascending' : 'descending') : 'none'); b.type = 'button';
+    b.addEventListener('click', () => { orden = [c.indicador, activo ? -sentido : c.indicador === 'nombre' ? 1 : -1]; dibujarTabla(); });
+  });
+  filas.forEach(f => {
+    const tr = agregar(cuerpo, 'tr'), b = agregar(agregar(tr, 'td'), 'button', getPartyName(f)); b.type = 'button';
+    b.addEventListener('click', () => { mostrarVista('mapa'); const l = partyLayer.getLayers().find(x => x.feature === f); selectFeature(l, f); });
+    cols.forEach(c => agregar(tr, 'td', formato(valor(f, c), {...c, unidad:''})));
+  });
+}
+document.getElementById('descargar').addEventListener('click', () => {
+  if (!indicadores) return;
+  const cols = columnas(), celda = t => /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  const lineas = [['codigo_indec', 'partido', ...cols.map(c => c.indicador)], ...parties.map(f => [f.properties.codigo_indec, getPartyName(f), ...cols.map(c => valor(f, c) ?? '')])];
+  const a = document.createElement('a'); a.download = 'sig-provincial-partidos.csv';
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lineas.map(l => l.map(x => celda(String(x))).join(',')).join('\r\n')], {type:'text/csv'})); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.getElementById('compartir').addEventListener('click', async e => {
+  const b = e.currentTarget, texto = b.textContent;
+  try { await navigator.clipboard.writeText(location.href); b.textContent = 'Enlace copiado'; } catch { b.textContent = 'Copialo de la barra de direcciones'; }
+  setTimeout(() => { b.textContent = texto; }, 2500);
+});
+
+function mostrarVista(v) {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x.dataset.vista === v));
+  const w = document.getElementById('windy');
   if (v === 'pronostico' && !w.src) w.src = 'https://embed.windy.com/embed2.html?lat=-36.6&lon=-60.2&zoom=5&overlay=wind';
-  p.hidden = v !== 'pronostico';
-  document.getElementById('fuentes').hidden = v !== 'fuentes';
-}));
+  ['datos', 'pronostico', 'fuentes'].forEach(id => { document.getElementById(id).hidden = v !== id; });
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => mostrarVista(b.dataset.vista)));
