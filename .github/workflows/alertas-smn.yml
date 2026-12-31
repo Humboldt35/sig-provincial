@@ -1,7 +1,7 @@
-# Lee las alertas del SMN y las guarda en la rama "alertas-smn", que contiene solo ese archivo.
+# Lee las alertas del SMN y las alturas de ríos del INA, y las guarda en la rama "alertas-smn", que contiene solo esos archivos.
 # No hace cambios en main ni vuelve a publicar el sitio. GitHub ejecuta las tareas programadas
 # desde la rama principal y puede demorarlas; en repositorios públicos las suspende tras 60 días sin actividad.
-name: Alertas del SMN
+name: Alertas del SMN y alturas de ríos
 on:
   schedule:
     - cron: "11,41 * * * *"
@@ -17,11 +17,22 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: pip install --quiet shapely==2.1.2
-      - name: Leer el canal
+      - name: Recuperar la lectura anterior
         run: |
-          mkdir -p /tmp/salida
-          git fetch --depth 1 origin alertas-smn && git show FETCH_HEAD:alertas_smn.json > /tmp/anterior.json || rm -f /tmp/anterior.json
-          python3 scripts/alertas_smn.py /tmp/salida/alertas_smn.json /tmp/anterior.json
+          mkdir -p /tmp/salida /tmp/anterior
+          if git fetch --depth 1 origin alertas-smn; then
+            for f in alertas_smn.json alturas_rios.json; do git show "FETCH_HEAD:$f" > "/tmp/anterior/$f" || rm -f "/tmp/anterior/$f"; done
+            cp /tmp/anterior/*.json /tmp/salida/ || true
+          fi
+      # Si una fuente falla, queda su lectura anterior y la otra se actualiza igual.
+      - name: Leer las alertas del SMN
+        id: smn
+        continue-on-error: true
+        run: python3 scripts/alertas_smn.py /tmp/salida/alertas_smn.json /tmp/anterior/alertas_smn.json
+      - name: Leer las alturas del INA
+        id: ina
+        continue-on-error: true
+        run: python3 scripts/alturas_rios.py /tmp/salida/alturas_rios.json
       - name: Guardar en la rama alertas-smn
         env:
           GH_TOKEN: ${{ github.token }}
@@ -30,6 +41,11 @@ jobs:
           git init --quiet --initial-branch alertas-smn
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add alertas_smn.json
-          git commit --quiet -m "Alertas del SMN"
+          git add *.json
+          git commit --quiet -m "Alertas del SMN y alturas de ríos"
           git push --quiet --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" alertas-smn
+      - name: Avisar si falló alguna lectura
+        if: steps.smn.outcome == 'failure' || steps.ina.outcome == 'failure'
+        run: |
+          echo "SMN: ${{ steps.smn.outcome }}. INA: ${{ steps.ina.outcome }}."
+          exit 1

@@ -79,6 +79,17 @@
     "nota": "Los colores siguen la severidad que informa el canal: moderada en amarillo, severa en naranja y extrema en rojo. No confirmamos que siempre coincidan con el nivel que publica el SMN en su sitio. El canal a veces falla: confirmá en smn.gob.ar."
    },
    {
+    "nombre": "Alturas de ríos",
+    "tipo": "rios",
+    "archivo": "https://raw.githubusercontent.com/humboldt35/sig-provincial/alertas-smn/alturas_rios.json",
+    "color": "#1f3464",
+    "fuente": "Instituto Nacional del Agua (INA), con escalas de Prefectura Naval y otras redes",
+    "fecha": "se leen cada media hora, con posibles demoras",
+    "descargado": "automática",
+    "url": "https://alerta.ina.gob.ar/pub/mapa",
+    "nota": "Datos sin validar. Prefectura suele medir una vez por día; los sensores automáticos, varias. Cada altura se mide desde el cero de su propia escala: no sirve para comparar un lugar con otro. Los niveles de alerta y evacuación son valores de referencia de cada escala, no una orden de evacuar. El INA no indica una licencia para este servicio."
+   },
+   {
     "nombre": "Inundaciones registradas",
     "tipo": "coropleta",
     "archivo": "indicadores.json",
