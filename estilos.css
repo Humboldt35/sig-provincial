@@ -62,3 +62,6 @@ button:focus-visible,summary:focus-visible,.tabla-marco:focus-visible{outline:3p
 @media(max-width:760px){.acciones{flex-wrap:wrap;justify-content:flex-end}.map-title{display:none}.acciones .reset-button{padding:8px 9px;white-space:nowrap}}
 
 @media(max-width:760px){nav{gap:2px;margin-left:-8px}nav button{font-size:12px;padding:8px;white-space:nowrap}.acciones{gap:5px}.acciones button{font-size:10px;padding:7px 8px;white-space:nowrap}}
+.marca{display:flex;align-items:center;gap:18px}.marca img{height:54px;width:auto;flex:none}.marca>div{border-left:1px solid #c9d3d7;padding-left:18px}
+@media(max-width:1080px){.marca img{height:44px}.marca .brand-subtitle{display:none}}
+@media(max-width:760px){.marca{flex-direction:column;align-items:flex-start;gap:6px}.marca img{height:auto;width:min(100%,300px)}.marca>div{border:0;padding:0}}
