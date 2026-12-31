@@ -4,8 +4,23 @@
   "capas": [
    {
     "nombre": "Zonas de Defensa Civil",
-    "archivo": null,
-    "color": "#00aec3"
+    "archivo": "zonas_dc.geojson",
+    "color": "#555555",
+    "campo": "zona_dc",
+    "colores": {
+     "I": "#8fd3c7",
+     "II": "#f5ee8c",
+     "III": "#bcb6d9",
+     "IV": "#f4948a",
+     "V": "#f7b96b",
+     "VI": "#b3d96b",
+     "VII": "#f4bfd8",
+     "VIII": "#c4c4c4",
+     "IX": "#8fb8d6",
+     "X": "#c48ac6",
+     "XI": "#c5e6bd",
+     "XII": "#ffe566"
+    }
    },
    {
     "nombre": "Hidrografía",

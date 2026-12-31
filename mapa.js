@@ -29,7 +29,7 @@ function selectFeature(layer, feature) {
   layer.setStyle({color:'#000000',weight:2.8,fillColor:'#00aec3',fillOpacity:0.62});
   const name = getPartyName(feature);
   document.getElementById('selectedName').textContent = name;
-  document.getElementById('selectedInfo').textContent = [`Código INDEC: ${feature.properties.codigo_indec}`, ...feature.properties.sectores_insulares].join(' · ');
+  document.getElementById('selectedInfo').textContent = [`Código INDEC: ${feature.properties.codigo_indec}`, `Zona de Defensa Civil ${feature.properties.zona_dc}`, ...feature.properties.sectores_insulares].join(' · ');
   if (layer.getBounds) map.fitBounds(layer.getBounds(), {padding:[35,35],maxZoom:10});
 }
 function onEachFeature(feature, layer) {
@@ -107,7 +107,9 @@ fetch('capas.json').then(r => r.json()).then(grupos => grupos.forEach(g => {
       try {
         if (!capa) {
           const r = await fetch(c.archivo); if (!r.ok) throw new Error();
-          capa = L.geoJSON(await r.json(), {style: {color: c.color, weight: 2},
+          capa = L.geoJSON(await r.json(), {interactive: !c.colores,
+            style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
+            onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },
             pointToLayer: (f, p) => L.circleMarker(p, {radius: 6})});
         }
         if (i.checked) capa.addTo(map);
@@ -119,8 +121,8 @@ fetch('capas.json').then(r => r.json()).then(grupos => grupos.forEach(g => {
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
   const v = b.dataset.vista;
   document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  const p = document.getElementById('pronostico');
-  if (v === 'pronostico' && !p.src) p.src = 'https://embed.windy.com/embed2.html?lat=-36.6&lon=-60.2&zoom=5&overlay=wind';
+  const p = document.getElementById('pronostico'), w = document.getElementById('windy');
+  if (v === 'pronostico' && !w.src) w.src = 'https://embed.windy.com/embed2.html?lat=-36.6&lon=-60.2&zoom=5&overlay=wind';
   p.hidden = v !== 'pronostico';
   document.getElementById('fuentes').hidden = v !== 'fuentes';
 }));

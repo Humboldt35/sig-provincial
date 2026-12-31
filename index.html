@@ -51,8 +51,14 @@
         </div>
         <button id="resetView" class="reset-button" type="button">Vista provincial</button>
       </div>
-      <iframe id="pronostico" class="vista" title="Pronóstico de viento en Windy" hidden></iframe>
-      <div id="fuentes" class="vista" hidden><h2>Fuentes</h2><p>Partidos: ARBA, licencia CC BY 4.0. Geometría simplificada, con islas unidas y código INDEC.</p><p>Mapa base: © colaboradores de OpenStreetMap.</p><p>Pronóstico: Windy.com. Es un servicio externo.</p><p>Versión en desarrollo. No reemplaza los avisos oficiales.</p></div>
+      <div id="pronostico" class="vista" hidden>
+        <div class="smn"><strong>Fuente oficial: Servicio Meteorológico Nacional</strong>
+          <a href="https://www.smn.gob.ar/alertas" target="_blank" rel="noopener">Ver alertas del SMN</a>
+          <a href="https://www.smn.gob.ar" target="_blank" rel="noopener">Ver pronóstico del SMN</a>
+          <span>El mapa de abajo es de Windy y sirve como complemento.</span></div>
+        <iframe id="windy" title="Modelo meteorológico de Windy"></iframe>
+      </div>
+      <div id="fuentes" class="vista" hidden><h2>Fuentes</h2><p>Partidos: ARBA, licencia CC BY 4.0. Geometría simplificada, con islas unidas y código INDEC.</p><p>Zonas de Defensa Civil: capa propia en shapefile, rearmada con los límites de ARBA. Vigencia a confirmar.</p><p>Mapa base: © colaboradores de OpenStreetMap.</p><p>Alertas y pronóstico oficiales: Servicio Meteorológico Nacional.</p><p>Mapa meteorológico complementario: Windy.com.</p><p>Versión en desarrollo. No reemplaza los avisos oficiales.</p></div>
       <div id="map" role="application" aria-label="Mapa interactivo de la provincia de Buenos Aires"></div>
       <div class="map-legend"><span class="legend-swatch"></span> Límites de partidos</div>
       <div id="loadingNotice" class="notice" role="status">Cargando partidos…</div>

@@ -30,3 +30,7 @@ nav{display:flex;gap:4px}nav button{font:600 13px "Encode Sans",sans-serif;borde
 summary{font-size:12px;font-weight:600;padding:8px 0;cursor:pointer;border-bottom:1px solid #cae7ea}#capas label{display:flex;gap:8px;padding:6px 4px;font-weight:400;font-size:11px}
 .footer{justify-content:center;gap:5px;font-size:11px;color:#333;background:#cae7ea}
 @media(max-width:760px){.topbar{height:auto;flex-direction:column;align-items:flex-start;padding:10px 14px;gap:6px}.footer{height:auto;padding:8px;flex-wrap:wrap}}
+.vista{inset:0;height:100%;z-index:1100}#pronostico:not([hidden]){display:flex;flex-direction:column}
+.smn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 20px;font-size:13px;border-bottom:1px solid #cae7ea}.smn a{background:#111;color:#fff;border-radius:4px;padding:8px 12px;text-decoration:none}.smn span{color:#5f5f5f;font-size:12px}
+#windy{flex:1;border:0;width:100%;min-height:0}
+.rotulo{background:none;border:0;box-shadow:none;font-weight:800;font-size:13px}.rotulo:before{display:none}
