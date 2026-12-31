@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Agregar una capa | SIG Provincial</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="agregar.css">
+</head>
+<body>
+<header><b>SIG Provincial</b><a href="./">Volver al visor</a></header>
+<main>
+  <h1>Agregar una capa</h1>
+  <p>Prepará acá los archivos y después subilos a GitHub. El archivo que elijas se procesa en tu navegador: no se envía a ningún lado hasta que vos lo subas.</p>
+  <p class="aviso">El sitio y el repositorio son públicos. No cargues datos personales, información operativa restringida ni ubicaciones sensibles.</p>
+  <form id="f">
+    <fieldset><legend>Origen</legend>
+      <label class="op"><input type="radio" name="origen" id="o-archivo" value="archivo" checked> Un archivo de tu computadora</label>
+      <label class="op"><input type="radio" name="origen" id="o-wms" value="wms"> Un servicio WMS, por ejemplo GeoServer</label>
+      <div id="de-archivo">
+        <label for="archivo">GeoJSON, o shapefile en un ZIP con .shp, .shx, .dbf y .prj</label>
+        <input type="file" id="archivo" accept=".geojson,.json,.zip">
+      </div>
+      <div id="de-wms" hidden>
+        <label for="servicio">Dirección del servicio</label><input id="servicio" type="url" placeholder="https://servidor/geoserver/espacio/wms">
+        <label for="capaWms">Nombre de la capa en el servicio</label><input id="capaWms" placeholder="espacio:capa">
+        <button type="button" id="probar">Ver en el mapa</button>
+      </div>
+      <p id="estado" role="status"></p>
+    </fieldset>
+    <div id="vista" aria-label="Vista previa de la capa"></div>
+    <fieldset><legend>Cómo se muestra</legend>
+      <label for="nombre">Nombre de la capa</label><input id="nombre" required maxlength="60">
+      <label for="grupo">Grupo</label><select id="grupo" required></select>
+      <div id="estilo">
+        <label for="color">Color</label><input id="color" type="color" value="#1f3464">
+        <div id="porCategoria"><label for="campo">Pintar según un campo</label><select id="campo"><option value="">No, un solo color</option></select><div id="categorias"></div></div>
+        <div id="deTexto"><p>Campos que se ven al pasar por cada punto. Los que no marques no se incluyen en el archivo.</p><div id="textos"></div></div>
+      </div>
+    </fieldset>
+    <fieldset><legend>Fuente</legend>
+      <label for="fuente">Organismo que la elaboró</label><input id="fuente" required>
+      <label for="fecha">Fecha de los datos</label><input id="fecha" required placeholder="2024">
+      <label for="url">Enlace a la fuente (opcional)</label><input id="url" type="url" placeholder="https://">
+      <label for="nota">Aclaración para quien la lea (opcional)</label><textarea id="nota" rows="2"></textarea>
+      <label class="op"><input type="checkbox" id="permiso" required> Confirmo que esta capa se puede publicar</label>
+    </fieldset>
+    <button type="submit">Preparar archivos</button>
+  </form>
+  <section id="salida" hidden><h2>Listo. Faltan estos pasos</h2><ol id="pasos"></ol></section>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="vendor/shp-6.1.0.min.js"></script>
+<script src="agregar.js"></script>
+</body>
+</html>

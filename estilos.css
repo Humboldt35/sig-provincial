@@ -40,3 +40,4 @@ summary{font-size:12px;font-weight:600;padding:8px 0;cursor:pointer;border-botto
 #selectedData{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:10px 0 0;font-size:12px}#selectedData:empty{display:none}#selectedData dt{color:#5f6f79}#selectedData dd{margin:0;font-weight:600;text-align:right;color:#111}
 #fuentes h3{font-size:14px;margin:16px 0 4px}#fuentes p{max-width:75ch;margin:0 0 8px}#fuentes h2+p{margin-top:0}#fuentesCapas .muted{font-size:13px}
 @media(max-width:760px){.map-legend{left:auto;right:8px;max-width:158px;font-size:10px;padding:7px 9px}.map-legend div{padding:1px 0}}
+.map-legend{max-height:calc(100% - 110px);overflow-y:auto}.map-legend img{display:block;max-width:100%}

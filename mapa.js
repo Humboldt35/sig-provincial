@@ -116,7 +116,7 @@ document.getElementById('resetView').addEventListener('click', () => {
   search.value=''; results.innerHTML='';
 });
 
-// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto.
+// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, wms (GeoServer).
 // Sin tipo, se usa el comportamiento original (color fijo o por campo).
 const panel = document.getElementById('capas');
 // Los polígonos van en un lienzo que no recibe clics, para poder elegir el partido de abajo.
@@ -134,6 +134,7 @@ function rotuloPunto(c, p) {
   return caja;
 }
 async function crearCapa(c) {
+  if (c.tipo === 'wms') return L.tileLayer.wms(c.servicio, {pane:'areas', layers:c.capa, format:'image/png', transparent:true, opacity:0.75});
   const datos = await leer(c.archivo);
   if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
   if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => L.circleMarker(p, {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:c.color, fillOpacity:1}).bindTooltip(rotuloPunto(c, f.properties))});
@@ -152,6 +153,10 @@ function dibujarLeyenda() {
     if (parties.some(f => valor(f, c) == null)) fila('#ffffff', c.sinDato);
   } else fila('', 'Límites de partidos');
   activas.forEach(c => {
+    if (c.tipo === 'wms') {
+      agregar(caja, 'b', c.nombre); const m = agregar(caja, 'img'); m.alt = 'Referencias de ' + c.nombre; m.onerror = () => m.remove();
+      m.src = c.servicio + '?' + new URLSearchParams({service:'WMS', version:'1.1.1', request:'GetLegendGraphic', format:'image/png', layer:c.capa}); return;
+    }
     if (c.tipo === 'poligono' && c.colores) { agregar(caja, 'b', c.nombre); Object.entries(c.colores).forEach(([categoria, color]) => fila(color, categoria)); }
     else fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : '');
   });
@@ -161,7 +166,7 @@ function listarFuentes(grupos) {
   grupos.flatMap(g => g.capas).filter(c => c.fuente).forEach(c => {
     agregar(caja, 'h3', c.nombre);
     const p = agregar(caja, 'p', `${c.fuente}. Datos: ${c.fecha}. Descarga: ${c.descargado}. `);
-    const a = agregar(p, 'a', 'Ver origen'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+    if (/^https:/.test(c.url)) { const a = agregar(p, 'a', 'Ver origen'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; }
     if (c.nota) agregar(caja, 'p', c.nota).className = 'muted';
   });
 }
@@ -175,8 +180,8 @@ leer('capas.json').then(grupos => {
     const d = agregar(panel, 'details'); d.open = ['Territorio', 'Amenazas'].includes(g.grupo);
     agregar(d, 'summary', g.grupo);
     g.capas.forEach(c => {
-      const l = agregar(d, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo;
-      agregar(l, 'span', c.nombre + (c.archivo ? '' : ' (en preparación)'));
+      const l = agregar(d, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo && !c.servicio;
+      agregar(l, 'span', c.nombre + (i.disabled ? ' (en preparación)' : ''));
       casillas.set(c, i);
       let capa;
       i.addEventListener('change', async () => {

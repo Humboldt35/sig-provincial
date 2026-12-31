@@ -38,12 +38,17 @@ Para cruzar indicadores usar `codigo_indec` (texto de 5 dígitos; Chascomús 062
 
 ## Agregar o actualizar capas
 
+La forma más simple es abrir `agregar.html` en el sitio publicado (`https://humboldt35.github.io/sig-provincial/agregar.html`). Lee un GeoJSON o un shapefile en ZIP, muestra la vista previa y genera los dos archivos que hay que subir: la capa, a `capas/`, y `capas.json`, a la raíz. No requiere editar código.
+
+Detalle del formato, para editarlo a mano:
+
 Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descargado` y `url`, que alimentan la vista **Fuentes**.
 
 - `"tipo": "coropleta"`: colorea los partidos con el campo `indicador` de `indicadores.json` (valores por `codigo_indec`). `cortes` define los rangos y `colores` lleva un color más que `cortes`. Se muestra una por vez.
 - `"tipo": "poligono"` y `"tipo": "punto"`: archivos GeoJSON de la carpeta `capas/`.
   Los polígonos y líneas pueden llevar `campo` y `colores` para pintar por categoría, por ejemplo `"campo": "peligro", "colores": {"Alta": "#be1717", "Media": "#e0746c"}`, y `grosor` para el ancho de línea.
   Los archivos van en GeoJSON, coordenadas WGS 84 (EPSG:4326), simplificados y sin datos personales ni información reservada.
+- `"tipo": "wms"`: capa de un GeoServer u otro servicio WMS con `https`. Lleva `servicio` (dirección) y `capa` (nombre). GitHub Pages no puede alojar GeoServer: necesita un servidor propio.
 - `"archivo": null`: la capa figura como "en preparación".
 
 ## Fuentes y atribución
@@ -51,6 +56,7 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 - Límites de partidos: ARBA, Gobierno de la Provincia de Buenos Aires, catálogo Datos Abiertos PBA. Licencia informada: Creative Commons Atribución 4.0. Consultar metadatos y versión al descargar: https://catalogo.datos.gba.gob.ar/dataset/partidos
 - Mapa base: © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
 - Biblioteca de mapas: Leaflet 1.9.4. https://leafletjs.com/
+- Lectura de shapefiles: shpjs 6.1.0 (`vendor/`). https://github.com/calvinmetcalf/shapefile-js
 
 ## Próximas etapas
 
