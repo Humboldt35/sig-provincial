@@ -36,6 +36,14 @@ Para cruzar indicadores usar `codigo_indec` (texto de 5 dígitos; Chascomús 062
 6. Guardar. GitHub informará la URL de publicación, normalmente:
    `https://humboldt35.github.io/sig-provincial/`
 
+## Agregar o actualizar capas
+
+Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descargado` y `url`, que alimentan la vista **Fuentes**.
+
+- `"tipo": "coropleta"`: colorea los partidos con el campo `indicador` de `indicadores.json` (valores por `codigo_indec`). `cortes` define los rangos y `colores` lleva un color más que `cortes`. Se muestra una por vez.
+- `"tipo": "poligono"` y `"tipo": "punto"`: archivos GeoJSON de la carpeta `capas/`.
+- `"archivo": null`: la capa figura como "en preparación".
+
 ## Fuentes y atribución
 
 - Límites de partidos: ARBA, Gobierno de la Provincia de Buenos Aires, catálogo Datos Abiertos PBA. Licencia informada: Creative Commons Atribución 4.0. Consultar metadatos y versión al descargar: https://catalogo.datos.gba.gob.ar/dataset/partidos

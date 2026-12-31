@@ -10,6 +10,31 @@ const styleHover = {color:'#000000', weight:2.2, fillColor:'#74cbd8', fillOpacit
 let partyLayer = null;
 let parties = [];
 let selectedLayer = null;
+let coropleta = null;      // capa de capas.json que colorea los partidos (una por vez)
+let indicadores = null;    // valores por codigo_indec, de indicadores.json
+let coropletas = [];
+const activas = new Set(); // capas encendidas, para la leyenda
+
+const formato = (v, c) => v == null ? c.sinDato : v.toLocaleString('es-AR', {minimumFractionDigits: c.decimales, maximumFractionDigits: c.decimales}) + (c.unidad ? ' ' + c.unidad : '');
+const valor = (feature, c) => indicadores?.[feature.properties.codigo_indec]?.[c.indicador] ?? null;
+function estiloPartido(feature) {
+  if (!coropleta) return styleDefault;
+  const v = valor(feature, coropleta);
+  const i = coropleta.cortes.filter(k => v >= k).length;
+  return {color:'#333333', weight:0.8, opacity:0.9, fillColor: v == null ? '#ffffff' : coropleta.colores[i], fillOpacity: v == null ? 0.6 : 0.8};
+}
+const estiloElegido = () => coropleta ? {color:'#000000', weight:3.2} : {color:'#000000', weight:2.8, fillColor:'#00aec3', fillOpacity:0.62};
+function mostrarFicha(feature) {
+  const p = feature.properties;
+  document.getElementById('selectedInfo').textContent = [`Código INDEC: ${p.codigo_indec}`, `Zona de Defensa Civil ${p.zona_dc}`, ...p.sectores_insulares].join(' · ');
+  const dl = document.getElementById('selectedData'); dl.innerHTML = '';
+  if (indicadores) coropletas.forEach(c => { agregar(dl, 'dt', c.nombre); agregar(dl, 'dd', formato(valor(feature, c), c)); });
+}
+function pintarPartidos() {
+  if (!partyLayer) return;
+  partyLayer.setStyle(estiloPartido);
+  if (selectedLayer) { selectedLayer.setStyle(estiloElegido()); selectedLayer.bringToFront(); mostrarFicha(selectedLayer.feature); }
+}
 
 const status = document.getElementById('dataStatus');
 const notice = document.getElementById('loadingNotice');
@@ -26,17 +51,17 @@ function normalize(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036
 function selectFeature(layer, feature) {
   if (selectedLayer) partyLayer.resetStyle(selectedLayer);
   selectedLayer = layer;
-  layer.setStyle({color:'#000000',weight:2.8,fillColor:'#00aec3',fillOpacity:0.62});
+  layer.setStyle(estiloElegido()); layer.bringToFront();
   const name = getPartyName(feature);
   document.getElementById('selectedName').textContent = name;
-  document.getElementById('selectedInfo').textContent = [`Código INDEC: ${feature.properties.codigo_indec}`, `Zona de Defensa Civil ${feature.properties.zona_dc}`, ...feature.properties.sectores_insulares].join(' · ');
+  mostrarFicha(feature);
   if (layer.getBounds) map.fitBounds(layer.getBounds(), {padding:[35,35],maxZoom:10});
 }
 function onEachFeature(feature, layer) {
   const name = getPartyName(feature);
-  layer.bindTooltip(name, {sticky:true});
+  layer.bindTooltip(() => coropleta ? `${name}: ${formato(valor(feature, coropleta), coropleta)}` : name, {sticky:true});
   layer.on({
-    mouseover: () => { if (layer !== selectedLayer) layer.setStyle(styleHover); },
+    mouseover: () => { if (layer !== selectedLayer) layer.setStyle(coropleta ? {color:'#000000', weight:2.2} : styleHover); },
     mouseout: () => { if (layer !== selectedLayer) partyLayer.resetStyle(layer); },
     click: () => selectFeature(layer, feature)
   });
@@ -68,7 +93,7 @@ fetch('partidos.geojson', {cache: 'no-cache'})
   .then(data => {
     if (!data.features || !data.features.length) throw new Error('El archivo GeoJSON todavía no contiene polígonos.');
     parties = data.features;
-    partyLayer = L.geoJSON(data, {style:()=>styleDefault,onEachFeature}).addTo(map);
+    partyLayer = L.geoJSON(data, {style:estiloPartido,onEachFeature}).addTo(map);
     map.fitBounds(partyLayer.getBounds(), {padding:[20,20]});
     notice.style.display='none';
     status.textContent = `${parties.length} partidos cargados`;
@@ -87,36 +112,89 @@ document.getElementById('resetView').addEventListener('click', () => {
   selectedLayer = null;
   document.getElementById('selectedName').textContent='Ninguno';
   document.getElementById('selectedInfo').textContent='Seleccioná un polígono en el mapa o buscá un partido.';
+  document.getElementById('selectedData').innerHTML='';
   search.value=''; results.innerHTML='';
 });
 
-// Capas: se agregan en capas.json indicando el archivo GeoJSON
+// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto.
+// Sin tipo, se usa el comportamiento original (color fijo o por campo).
 const panel = document.getElementById('capas');
+// Los polígonos van en un lienzo que no recibe clics, para poder elegir el partido de abajo.
+Object.assign(map.createPane('areas').style, {zIndex:420, pointerEvents:'none'});
+const lienzo = L.canvas({pane:'areas'});
+map.createPane('puntos').style.zIndex = 450;
+const svgPuntos = L.svg({pane:'puntos'});
 function agregar(padre, etiqueta, texto) {
   const e = document.createElement(etiqueta); e.textContent = texto || ''; padre.appendChild(e); return e;
 }
-fetch('capas.json', {cache: 'no-cache'}).then(r => r.json()).then(grupos => grupos.forEach(g => {
-  const d = agregar(panel, 'details'); d.open = g.grupo === 'Territorio';
-  agregar(d, 'summary', g.grupo);
-  g.capas.forEach(c => {
-    const l = agregar(d, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo;
-    agregar(l, 'span', c.nombre + (c.archivo ? '' : ' (en preparación)'));
-    let capa;
-    i.addEventListener('change', async () => {
-      if (!i.checked) { if (capa) map.removeLayer(capa); return; }
-      try {
-        if (!capa) {
-          const r = await fetch(c.archivo, {cache: 'no-cache'}); if (!r.ok) throw new Error();
-          capa = L.geoJSON(await r.json(), {interactive: !c.colores,
-            style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
-            onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },
-            pointToLayer: (f, p) => L.circleMarker(p, {radius: 6})});
+async function leer(archivo) { const r = await fetch(archivo, {cache:'no-cache'}); if (!r.ok) throw new Error(archivo); return r.json(); }
+function rotuloPunto(c, p) {
+  const caja = document.createElement('div');
+  c.campos.forEach(([k, t]) => { if (p[k] != null) agregar(caja, t ? 'div' : 'b', (t ? t + ': ' : '') + p[k]); });
+  return caja;
+}
+async function crearCapa(c) {
+  const datos = await leer(c.archivo);
+  if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style:{renderer:lienzo, color:c.color, weight:0.8, fillColor:c.color, fillOpacity:0.55}});
+  if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => L.circleMarker(p, {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:c.color, fillOpacity:1}).bindTooltip(rotuloPunto(c, f.properties))});
+  return L.geoJSON(datos, {interactive: !c.colores,
+    style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
+    onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },
+    pointToLayer: (f, p) => L.circleMarker(p, {radius: 6})});
+}
+function dibujarLeyenda() {
+  const caja = document.querySelector('.map-legend'); caja.innerHTML = '';
+  const fila = (color, texto, clase) => { const d = agregar(caja, 'div'), m = agregar(d, 'span'); m.className = 'legend-swatch ' + (clase || ''); if (color) m.style.background = color; agregar(d, 'span', texto); };
+  if (coropleta) {
+    const c = coropleta, k = c.cortes, n = v => v.toLocaleString('es-AR');
+    agregar(caja, 'b', c.nombre + (c.unidad ? `, ${c.unidad}` : '')); agregar(caja, 'small', c.fecha);
+    c.colores.forEach((color, i) => fila(color, i === 0 ? `Menos de ${n(k[0])}` : i === k.length ? `${n(k[i-1])} o más` : c.decimales ? `${n(k[i-1])} a menos de ${n(k[i])}` : `${n(k[i-1])} a ${n(k[i]-1)}`));
+    if (parties.some(f => valor(f, c) == null)) fila('#ffffff', c.sinDato);
+  } else fila('', 'Límites de partidos');
+  activas.forEach(c => fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : ''));
+}
+function listarFuentes(grupos) {
+  const caja = document.getElementById('fuentesCapas');
+  grupos.flatMap(g => g.capas).filter(c => c.fuente).forEach(c => {
+    agregar(caja, 'h3', c.nombre);
+    const p = agregar(caja, 'p', `${c.fuente}. Datos: ${c.fecha}. Descarga: ${c.descargado}. `);
+    const a = agregar(p, 'a', 'Ver origen'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
+    if (c.nota) agregar(caja, 'p', c.nota).className = 'muted';
+  });
+}
+leer('capas.json').then(grupos => {
+  coropletas = grupos.flatMap(g => g.capas).filter(c => c.tipo === 'coropleta');
+  listarFuentes(grupos);
+  // Los valores se leen al inicio porque también alimentan la ficha del partido.
+  leer('indicadores.json').then(d => { indicadores = d; pintarPartidos(); }).catch(() => {});
+  const casillas = new Map();
+  grupos.forEach(g => {
+    const d = agregar(panel, 'details'); d.open = ['Territorio', 'Amenazas'].includes(g.grupo);
+    agregar(d, 'summary', g.grupo);
+    g.capas.forEach(c => {
+      const l = agregar(d, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo;
+      agregar(l, 'span', c.nombre + (c.archivo ? '' : ' (en preparación)'));
+      casillas.set(c, i);
+      let capa;
+      i.addEventListener('change', async () => {
+        if (c.tipo === 'coropleta') {
+          try {
+            if (!indicadores) indicadores = await leer('indicadores.json');
+            if (i.checked) coropletas.forEach(x => { if (x !== c) casillas.get(x).checked = false; });
+            coropleta = coropletas.find(x => casillas.get(x).checked) || null;
+            pintarPartidos(); dibujarLeyenda();
+          } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+          return;
         }
-        if (i.checked) capa.addTo(map);
-      } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+        if (!i.checked) { if (capa) map.removeLayer(capa); activas.delete(c); dibujarLeyenda(); return; }
+        try {
+          if (!capa) capa = await crearCapa(c);
+          if (i.checked) { capa.addTo(map); if (c.tipo) activas.add(c); dibujarLeyenda(); }
+        } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+      });
     });
   });
-})).catch(() => agregar(panel, 'p', 'No se pudo leer capas.json.'));
+}).catch(() => agregar(panel, 'p', 'No se pudo leer capas.json.'));
 
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
   const v = b.dataset.vista;

@@ -34,3 +34,9 @@ summary{font-size:12px;font-weight:600;padding:8px 0;cursor:pointer;border-botto
 .smn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 20px;font-size:13px;border-bottom:1px solid #cae7ea}.smn a{background:#111;color:#fff;border-radius:4px;padding:8px 12px;text-decoration:none}.smn span{color:#5f5f5f;font-size:12px}
 #windy{flex:1;border:0;width:100%;min-height:0}
 .rotulo{background:none;border:0;box-shadow:none;font-weight:800;font-size:13px}.rotulo:before{display:none}
+
+.map-legend{display:block;max-width:240px;font-size:11px}.map-legend div{display:flex;align-items:center;gap:7px;padding:2px 0}.map-legend b,.map-legend small{display:block}.map-legend b{color:#111;font-size:12px}.map-legend small{margin-bottom:4px}
+.legend-swatch{flex:none}.legend-swatch.punto{width:11px;height:11px;border-radius:50%;margin:0 3px;border:0}
+#selectedData{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:10px 0 0;font-size:12px}#selectedData:empty{display:none}#selectedData dt{color:#5f6f79}#selectedData dd{margin:0;font-weight:600;text-align:right;color:#111}
+#fuentes h3{font-size:14px;margin:16px 0 4px}#fuentes p{max-width:75ch;margin:0 0 8px}#fuentes h2+p{margin-top:0}#fuentesCapas .muted{font-size:13px}
+@media(max-width:760px){.map-legend{left:auto;right:8px;max-width:158px;font-size:10px;padding:7px 9px}.map-legend div{padding:1px 0}}

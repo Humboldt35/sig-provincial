@@ -23,9 +23,26 @@
     }
    },
    {
-    "nombre": "Hidrografía",
-    "archivo": null,
-    "color": "#00aec3"
+    "nombre": "Lagunas y embalses",
+    "tipo": "poligono",
+    "archivo": "capas/lagunas.geojson",
+    "color": "#00aec3",
+    "fuente": "IGN, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "ficha del 19/08/2026",
+    "descargado": "30/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/cuerpos-agua",
+    "nota": "Contornos simplificados. Se omiten las menores a 0,15 km²."
+   },
+   {
+    "nombre": "Bañados y cañadas",
+    "tipo": "poligono",
+    "archivo": "capas/banados.geojson",
+    "color": "#22a954",
+    "fuente": "IGN, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "ficha del 19/08/2026",
+    "descargado": "30/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/cuerpos-agua",
+    "nota": "Es cobertura del terreno, no una zonificación de inundación. Se omiten los menores a 0,15 km²."
    }
   ]
  },
@@ -33,9 +50,89 @@
   "grupo": "Amenazas",
   "capas": [
    {
-    "nombre": "Inundaciones",
-    "archivo": null,
-    "color": "#00aec3"
+    "nombre": "Inundaciones registradas",
+    "tipo": "coropleta",
+    "archivo": "indicadores.json",
+    "indicador": "inundaciones",
+    "decimales": 0,
+    "cortes": [
+     5,
+     10,
+     20,
+     40
+    ],
+    "colores": [
+     "#fbe3e0",
+     "#f2b0a9",
+     "#e0746c",
+     "#be1717",
+     "#6f0b0b"
+    ],
+    "fuente": "Base DesInventar, publicada por el IGN",
+    "fecha": "1970 a 2015",
+    "descargado": "30/12/2026",
+    "url": "https://wms.ign.gob.ar/geoserver/ign_riesgo/ows?service=wms&version=1.3.0&request=GetCapabilities",
+    "sinDato": "Sin registros propios",
+    "nota": "Cantidad de registros por partido, armada con noticias de diarios. No muestra zonas inundables. Los partidos con más población y prensa tienden a acumular más registros. Nueve partidos creados después de 1970 no tienen registros propios."
+   },
+   {
+    "nombre": "Eventos hidrometeorológicos",
+    "tipo": "coropleta",
+    "archivo": "indicadores.json",
+    "indicador": "eventos",
+    "decimales": 0,
+    "cortes": [
+     10,
+     20,
+     40,
+     80
+    ],
+    "colores": [
+     "#fbe3e0",
+     "#f2b0a9",
+     "#e0746c",
+     "#be1717",
+     "#6f0b0b"
+    ],
+    "fuente": "Base DesInventar, publicada por el IGN",
+    "fecha": "1970 a 2015",
+    "descargado": "30/12/2026",
+    "url": "https://wms.ign.gob.ar/geoserver/ign_riesgo/ows?service=wms&version=1.3.0&request=GetCapabilities",
+    "sinDato": "Sin registros propios",
+    "nota": "Inundaciones, tormentas, sequías, tornados, granizo, niebla y otros. Rigen las mismas aclaraciones que para inundaciones."
+   },
+   {
+    "nombre": "Puertos con alerta por crecida",
+    "tipo": "punto",
+    "archivo": "capas/puertos.geojson",
+    "color": "#1f3464",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "a",
+      "Días en alerta, 2024"
+     ],
+     [
+      "e",
+      "Días en evacuación, 2024"
+     ],
+     [
+      "ca",
+      "Altura de alerta"
+     ],
+     [
+      "ce",
+      "Altura de evacuación"
+     ]
+    ],
+    "fuente": "Prefectura Naval Argentina, publicada por el IGN",
+    "fecha": "días de 2024; alturas sin fecha en la fuente",
+    "descargado": "30/12/2026",
+    "url": "https://wms.ign.gob.ar/geoserver/ign_riesgo/ows?service=wms&version=1.3.0&request=GetCapabilities",
+    "nota": "17 puertos. Alturas medidas desde el cero local. La fuente no aclara si 0 días significa sin alertas o sin dato."
    },
    {
     "nombre": "Incendios",
@@ -53,9 +150,92 @@
   "grupo": "Elementos expuestos",
   "capas": [
    {
-    "nombre": "Población y vulnerabilidad",
-    "archivo": null,
-    "color": "#00aec3"
+    "nombre": "Población 2022",
+    "tipo": "coropleta",
+    "archivo": "indicadores.json",
+    "indicador": "poblacion",
+    "decimales": 0,
+    "cortes": [
+     20000,
+     50000,
+     150000,
+     400000
+    ],
+    "colores": [
+     "#ececec",
+     "#c6c6c6",
+     "#838383",
+     "#4d4d4d",
+     "#111111"
+    ],
+    "fuente": "INDEC, Censo 2022, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "2022",
+    "descargado": "30/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/poblacion",
+    "sinDato": "Sin dato"
+   },
+   {
+    "nombre": "Densidad de población",
+    "tipo": "coropleta",
+    "archivo": "indicadores.json",
+    "indicador": "densidad",
+    "decimales": 1,
+    "cortes": [
+     5,
+     20,
+     200,
+     3000
+    ],
+    "colores": [
+     "#ececec",
+     "#c6c6c6",
+     "#838383",
+     "#4d4d4d",
+     "#111111"
+    ],
+    "unidad": "hab./km²",
+    "fuente": "INDEC, Censo 2022",
+    "fecha": "2022",
+    "descargado": "30/12/2026",
+    "url": "https://www.indec.gob.ar/indec/web/Nivel4-Tema-2-41-165",
+    "sinDato": "Sin dato"
+   },
+   {
+    "nombre": "Vulnerabilidad social (IVSD)",
+    "tipo": "coropleta",
+    "archivo": "indicadores.json",
+    "indicador": "ivsd",
+    "decimales": 1,
+    "cortes": [
+     25,
+     30,
+     35,
+     40
+    ],
+    "colores": [
+     "#ece4f0",
+     "#c9b3d6",
+     "#9f7bb5",
+     "#592673",
+     "#2f1040"
+    ],
+    "fuente": "Proyecto ARG19003, Plan Nacional de Adaptación al Cambio Climático, publicado por el IGN",
+    "fecha": "versión 2024",
+    "descargado": "30/12/2026",
+    "url": "https://wms.ign.gob.ar/geoserver/ign_riesgo/ows?service=wms&version=1.3.0&request=GetCapabilities",
+    "sinDato": "Sin dato",
+    "nota": "Un valor más alto indica más vulnerabilidad. La fuente no trae a Lezama."
+   },
+   {
+    "nombre": "Barrios populares (RENABAP)",
+    "tipo": "poligono",
+    "archivo": "capas/renabap.geojson",
+    "color": "#be1717",
+    "fuente": "RENABAP, Secretaría de Integración Socio Urbana, publicado por el IGN",
+    "fecha": "2023",
+    "descargado": "30/12/2026",
+    "url": "https://wms.ign.gob.ar/geoserver/ign_riesgo/ows?service=wms&version=1.3.0&request=GetCapabilities",
+    "nota": "2.065 barrios. Acercá el mapa para verlos."
    },
    {
     "nombre": "Infraestructura crítica",
