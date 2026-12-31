@@ -15,10 +15,12 @@ let indicadores = null;    // valores por codigo_indec, de indicadores.json
 let coropletas = [];
 const activas = new Set(); // capas encendidas, para la leyenda
 
+const capaZonas = () => [...activas].find(c => c.tipo === 'zonas');
 const formato = (v, c) => v == null ? c.sinDato : v.toLocaleString('es-AR', {minimumFractionDigits: c.decimales, maximumFractionDigits: c.decimales}) + (c.unidad ? ' ' + c.unidad : '');
 const valor = (feature, c) => indicadores?.[feature.properties.codigo_indec]?.[c.indicador] ?? null;
 function estiloPartido(feature) {
-  if (!coropleta) return styleDefault;
+  const zonas = capaZonas();
+  if (!coropleta) return zonas ? {color:'#7d7d7d', weight:0.9, opacity:1, fillColor:zonas.colores[feature.properties[zonas.campo]], fillOpacity:0.85} : styleDefault;
   const v = valor(feature, coropleta);
   const i = coropleta.cortes.filter(k => v >= k).length;
   return {color:'#333333', weight:0.8, opacity:0.9, fillColor: v == null ? '#ffffff' : coropleta.colores[i], fillOpacity: v == null ? 0.6 : 0.8};
@@ -61,7 +63,7 @@ function selectFeature(layer, feature) {
 }
 function onEachFeature(feature, layer) {
   const name = getPartyName(feature);
-  layer.bindTooltip(() => (coropleta ? `${name}: ${formato(valor(feature, coropleta), coropleta)}` : name) + ([...activas].some(c => c.tipo === 'zonas') ? ` · Zona ${feature.properties.zona_dc}` : ''), {sticky:true});
+  layer.bindTooltip(() => (coropleta ? `${name}: ${formato(valor(feature, coropleta), coropleta)}` : name) + (capaZonas() ? ` · Zona ${feature.properties.zona_dc}` : ''), {sticky:true});
   layer.on({
     mouseover: () => { if (layer !== selectedLayer) layer.setStyle(coropleta ? {color:'#000000', weight:2.2} : styleHover); },
     mouseout: () => { if (layer !== selectedLayer) partyLayer.resetStyle(layer); },
@@ -163,9 +165,25 @@ async function crearCapa(c) {
   const datos = await leer(c.archivo);
   if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
   if (c.tipo === 'zonas') {
-    // Número de zona en el punto interior guardado en "rotulo", para que no caiga fuera del polígono.
-    const rotulos = datos.features.map(f => L.tooltip(f.properties.rotulo, {permanent:true, direction:'center', className:'rotulo', content:f.properties[c.campo]}));
-    return L.layerGroup([L.geoJSON(datos, {pane:'areas', interactive:false, style: f => ({renderer:lienzo, color:c.color, weight:2, lineJoin:'round', fillColor:c.colores[f.properties[c.campo]], fillOpacity:0.6})}), ...rotulos]);
+    // El color va en los partidos (estiloPartido); acá, el límite de cada zona, su número y los nombres de partidos que entran.
+    const numeros = datos.features.flatMap(f => f.properties.rotulos.map(p => L.tooltip(p, {permanent:true, direction:'center', className:'rotulo', content:f.properties[c.campo]})));
+    const nombres = L.layerGroup();
+    const ubicar = () => {
+      nombres.clearLayers();
+      if (map.getZoom() < 7) return;
+      const grados = map.getSize().x / (map.getBounds().getEast() - map.getBounds().getWest());
+      const puntos = numeros.map(n => map.latLngToLayerPoint(n.getLatLng()));
+      parties.forEach(f => {
+        const [lat, lon, ancho] = datos.nombres[f.properties.codigo_indec], nombre = getPartyName(f), mitad = nombre.length * 3.2;
+        if (ancho * grados < mitad * 2 + 4) return;
+        const q = map.latLngToLayerPoint([lat, lon]), choca = puntos.some(n => Math.abs(n.x - q.x) < mitad + 14 && Math.abs(n.y - q.y) < 17);
+        nombres.addLayer(L.tooltip([lat, lon], {permanent:true, direction:'center', className:'rotulo-partido', content:nombre, offset:[0, choca ? 17 : 0]}));
+      });
+    };
+    const limites = L.geoJSON(datos, {pane:'areas', interactive:false, style: () => ({renderer:lienzo, color:c.color, weight:2.6, lineJoin:'round', fill:false})});
+    const grupo = L.layerGroup([limites, nombres, ...numeros]);
+    grupo.on('add', () => { ubicar(); map.on('zoomend', ubicar); }).on('remove', () => map.off('zoomend', ubicar));
+    return grupo;
   }
   if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => L.circleMarker(p, {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:c.color, fillOpacity:1}).bindTooltip(rotuloPunto(c, f.properties))});
   return L.geoJSON(datos, {interactive: !c.colores,
@@ -192,7 +210,11 @@ function dibujarLeyenda() {
       agregar(caja, 'b', c.nombre); const m = agregar(caja, 'img'); m.alt = 'Referencias de ' + c.nombre; m.onerror = () => m.remove();
       m.src = c.servicio + '?' + new URLSearchParams({service:'WMS', version:'1.1.1', request:'GetLegendGraphic', format:'image/png', layer:c.capa}); return;
     }
-    if (c.tipo === 'zonas') { fila('#ffffff', c.nombre + ', con su número', 'zona'); return; }
+    if (c.tipo === 'zonas') {
+      agregar(caja, 'b', c.nombre); if (coropleta) { fila('#ffffff', 'Límite de zona', 'zona'); return; }
+      const antes = caja.children.length; Object.entries(c.colores).forEach(([z, color]) => fila(color, z));
+      const doble = agregar(caja, 'section'); doble.className = 'doble'; doble.append(...[...caja.children].slice(antes, -1)); return;
+    }
     if (c.tipo === 'poligono' && c.colores) { agregar(caja, 'b', c.nombre); Object.entries(c.colores).forEach(([categoria, color]) => fila(color, categoria)); }
     else fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : '');
   });
@@ -236,10 +258,10 @@ leer('capas.json').then(grupos => {
           } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
           return;
         }
-        if (!i.checked) { if (capa) map.removeLayer(capa); activas.delete(c); dibujarLeyenda(); guardarEstado(); return; }
+        if (!i.checked) { if (capa) map.removeLayer(capa); activas.delete(c); if (c.tipo === 'zonas') pintarPartidos(); dibujarLeyenda(); guardarEstado(); return; }
         try {
           if (!capa) capa = await crearCapa(c);
-          if (i.checked) { capa.addTo(map); if (c.tipo) activas.add(c); dibujarLeyenda(); guardarEstado(); }
+          if (i.checked) { capa.addTo(map); if (c.tipo) activas.add(c); if (c.tipo === 'zonas') pintarPartidos(); dibujarLeyenda(); guardarEstado(); }
         } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
       });
     });
