@@ -6,16 +6,13 @@
   <meta name="description" content="SIG Provincial – Análisis Territorial y Gestión del Riesgo de la Provincia de Buenos Aires.">
   <title>SIG Provincial | Análisis Territorial y Gestión del Riesgo</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Encode+Sans:wght@400;600;800&display=swap">
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-mark" aria-hidden="true">SIG</div>
-    <div class="brand">
-      <div class="brand-title">SIG PROVINCIAL</div>
-      <div class="brand-subtitle">ANÁLISIS TERRITORIAL Y GESTIÓN DEL RIESGO</div>
-    </div>
-    <div class="header-tag">PROVINCIA DE BUENOS AIRES · ARGENTINA</div>
+    <div><div class="brand-title">Provincia de Buenos Aires</div><div class="brand-subtitle">SIG para el análisis y la gestión de riesgos</div></div>
+    <nav><button data-vista="mapa" aria-pressed="true">Mapa</button><button data-vista="pronostico" aria-pressed="false">Pronóstico</button><button data-vista="fuentes" aria-pressed="false">Fuentes</button></nav>
   </header>
 
   <main class="workspace">
@@ -32,16 +29,7 @@
         <div id="searchResults" class="search-results" aria-live="polite"></div>
       </section>
 
-      <section class="control-group">
-        <div class="section-heading">Capas de información</div>
-        <label class="layer-option"><input type="checkbox" id="layerPartidos" checked disabled><span><b>Partidos</b><small>Límites político-administrativos</small></span></label>
-        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Hidrografía</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
-        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Inundaciones</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
-        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Incendios</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
-        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Población y vulnerabilidad</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
-        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Infraestructura crítica</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
-        <label class="layer-option disabled"><input type="checkbox" disabled><span><b>Incidentes y emergencias</b><small>En preparación</small></span><em>PRÓXIMAMENTE</em></label>
-      </section>
+      <section class="control-group"><div class="section-heading">Capas</div><div id="capas"></div></section>
 
       <section class="selection-card" id="selectionCard">
         <div class="section-heading">Partido seleccionado</div>
@@ -63,16 +51,15 @@
         </div>
         <button id="resetView" class="reset-button" type="button">Vista provincial</button>
       </div>
+      <iframe id="pronostico" class="vista" title="Pronóstico de viento en Windy" hidden></iframe>
+      <div id="fuentes" class="vista" hidden><h2>Fuentes</h2><p>Partidos: ARBA, licencia CC BY 4.0. Geometría simplificada, con islas unidas y código INDEC.</p><p>Mapa base: © colaboradores de OpenStreetMap.</p><p>Pronóstico: Windy.com. Es un servicio externo.</p><p>Versión en desarrollo. No reemplaza los avisos oficiales.</p></div>
       <div id="map" role="application" aria-label="Mapa interactivo de la provincia de Buenos Aires"></div>
       <div class="map-legend"><span class="legend-swatch"></span> Límites de partidos</div>
       <div id="loadingNotice" class="notice" role="status">Cargando partidos…</div>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>SIG Provincial · Versión inicial de desarrollo</span>
-    <span>Fuentes y metadatos deberán consignarse en cada capa temática.</span>
-  </footer>
+  <footer class="footer">Emergencias: <b>911</b> · Bomberos <b>100</b> · Defensa Civil <b>103</b> · Salud <b>107</b></footer>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="mapa.js"></script>

@@ -1,0 +1,72 @@
+[
+ {
+  "grupo": "Territorio",
+  "capas": [
+   {
+    "nombre": "Zonas de Defensa Civil",
+    "archivo": null,
+    "color": "#00aec3"
+   },
+   {
+    "nombre": "Hidrografía",
+    "archivo": null,
+    "color": "#00aec3"
+   }
+  ]
+ },
+ {
+  "grupo": "Amenazas",
+  "capas": [
+   {
+    "nombre": "Inundaciones",
+    "archivo": null,
+    "color": "#00aec3"
+   },
+   {
+    "nombre": "Incendios",
+    "archivo": null,
+    "color": "#00aec3"
+   },
+   {
+    "nombre": "Actividad industrial y portuaria",
+    "archivo": null,
+    "color": "#00aec3"
+   }
+  ]
+ },
+ {
+  "grupo": "Elementos expuestos",
+  "capas": [
+   {
+    "nombre": "Población y vulnerabilidad",
+    "archivo": null,
+    "color": "#00aec3"
+   },
+   {
+    "nombre": "Infraestructura crítica",
+    "archivo": null,
+    "color": "#00aec3"
+   }
+  ]
+ },
+ {
+  "grupo": "Capacidades de respuesta",
+  "capas": [
+   {
+    "nombre": "Bomberos, salud y Defensa Civil",
+    "archivo": null,
+    "color": "#00aec3"
+   }
+  ]
+ },
+ {
+  "grupo": "Historial",
+  "capas": [
+   {
+    "nombre": "Incidentes y emergencias",
+    "archivo": null,
+    "color": "#00aec3"
+   }
+  ]
+ }
+]

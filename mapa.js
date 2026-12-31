@@ -5,8 +5,8 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 }).addTo(map);
 
 const provinceBounds = L.latLngBounds([[-41.2,-63.5],[-33.2,-56.5]]);
-const styleDefault = {color:'#567b7d', weight:1.15, opacity:0.9, fillColor:'#b8d1cf', fillOpacity:0.24};
-const styleHover = {color:'#173f55', weight:2.2, fillColor:'#78a9a4', fillOpacity:0.55};
+const styleDefault = {color:'#4f7f86', weight:1.15, opacity:0.9, fillColor:'#cae7ea', fillOpacity:0.24};
+const styleHover = {color:'#000000', weight:2.2, fillColor:'#74cbd8', fillOpacity:0.55};
 let partyLayer = null;
 let parties = [];
 let selectedLayer = null;
@@ -26,7 +26,7 @@ function normalize(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036
 function selectFeature(layer, feature) {
   if (selectedLayer) partyLayer.resetStyle(selectedLayer);
   selectedLayer = layer;
-  layer.setStyle({color:'#173f55',weight:2.8,fillColor:'#e0a84c',fillOpacity:0.62});
+  layer.setStyle({color:'#000000',weight:2.8,fillColor:'#00aec3',fillOpacity:0.62});
   const name = getPartyName(feature);
   document.getElementById('selectedName').textContent = name;
   document.getElementById('selectedInfo').textContent = [`Código INDEC: ${feature.properties.codigo_indec}`, ...feature.properties.sectores_insulares].join(' · ');
@@ -89,3 +89,38 @@ document.getElementById('resetView').addEventListener('click', () => {
   document.getElementById('selectedInfo').textContent='Seleccioná un polígono en el mapa o buscá un partido.';
   search.value=''; results.innerHTML='';
 });
+
+// Capas: se agregan en capas.json indicando el archivo GeoJSON
+const panel = document.getElementById('capas');
+function agregar(padre, etiqueta, texto) {
+  const e = document.createElement(etiqueta); e.textContent = texto || ''; padre.appendChild(e); return e;
+}
+fetch('capas.json').then(r => r.json()).then(grupos => grupos.forEach(g => {
+  const d = agregar(panel, 'details'); d.open = g.grupo === 'Territorio';
+  agregar(d, 'summary', g.grupo);
+  g.capas.forEach(c => {
+    const l = agregar(d, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo;
+    agregar(l, 'span', c.nombre + (c.archivo ? '' : ' (en preparación)'));
+    let capa;
+    i.addEventListener('change', async () => {
+      if (!i.checked) { if (capa) map.removeLayer(capa); return; }
+      try {
+        if (!capa) {
+          const r = await fetch(c.archivo); if (!r.ok) throw new Error();
+          capa = L.geoJSON(await r.json(), {style: {color: c.color, weight: 2},
+            pointToLayer: (f, p) => L.circleMarker(p, {radius: 6})});
+        }
+        if (i.checked) capa.addTo(map);
+      } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+    });
+  });
+})).catch(() => agregar(panel, 'p', 'No se pudo leer capas.json.'));
+
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
+  const v = b.dataset.vista;
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  const p = document.getElementById('pronostico');
+  if (v === 'pronostico' && !p.src) p.src = 'https://embed.windy.com/embed2.html?lat=-36.6&lon=-60.2&zoom=5&overlay=wind';
+  p.hidden = v !== 'pronostico';
+  document.getElementById('fuentes').hidden = v !== 'fuentes';
+}));
