@@ -1,8 +1,12 @@
 const map = L.map('map', {zoomControl:true, scrollWheelZoom:true}).setView([-36.6,-60.2], 6);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; OpenStreetMap contributors · Partidos: ARBA (CC BY 4.0), geometría simplificada'
-}).addTo(map);
+// Mapas de fondo. El del IGN es el oficial; sus límites se parecen más a los de ARBA que los de OpenStreetMap.
+const credito = ' · Partidos: ARBA (CC BY 4.0), geometría simplificada';
+const fondos = {
+  'Argenmap (IGN)': L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG:3857@png/{z}/{x}/{-y}.png', {maxZoom:19, maxNativeZoom:18, attribution:'Instituto Geográfico Nacional' + credito}),
+  'OpenStreetMap': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap contributors' + credito})
+};
+fondos['Argenmap (IGN)'].addTo(map);
+L.control.layers(fondos, null, {position:'topright'}).addTo(map);
 
 const provinceBounds = L.latLngBounds([[-41.2,-63.5],[-33.2,-56.5]]);
 const styleDefault = {color:'#4f7f86', weight:1.15, opacity:0.9, fillColor:'#cae7ea', fillOpacity:0.24};
