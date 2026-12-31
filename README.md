@@ -42,6 +42,8 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 
 - `"tipo": "coropleta"`: colorea los partidos con el campo `indicador` de `indicadores.json` (valores por `codigo_indec`). `cortes` define los rangos y `colores` lleva un color más que `cortes`. Se muestra una por vez.
 - `"tipo": "poligono"` y `"tipo": "punto"`: archivos GeoJSON de la carpeta `capas/`.
+  Los polígonos y líneas pueden llevar `campo` y `colores` para pintar por categoría, por ejemplo `"campo": "peligro", "colores": {"Alta": "#be1717", "Media": "#e0746c"}`, y `grosor` para el ancho de línea.
+  Los archivos van en GeoJSON, coordenadas WGS 84 (EPSG:4326), simplificados y sin datos personales ni información reservada.
 - `"archivo": null`: la capa figura como "en preparación".
 
 ## Fuentes y atribución

@@ -135,7 +135,7 @@ function rotuloPunto(c, p) {
 }
 async function crearCapa(c) {
   const datos = await leer(c.archivo);
-  if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style:{renderer:lienzo, color:c.color, weight:0.8, fillColor:c.color, fillOpacity:0.55}});
+  if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
   if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => L.circleMarker(p, {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:c.color, fillOpacity:1}).bindTooltip(rotuloPunto(c, f.properties))});
   return L.geoJSON(datos, {interactive: !c.colores,
     style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
@@ -151,7 +151,10 @@ function dibujarLeyenda() {
     c.colores.forEach((color, i) => fila(color, i === 0 ? `Menos de ${n(k[0])}` : i === k.length ? `${n(k[i-1])} o más` : c.decimales ? `${n(k[i-1])} a menos de ${n(k[i])}` : `${n(k[i-1])} a ${n(k[i]-1)}`));
     if (parties.some(f => valor(f, c) == null)) fila('#ffffff', c.sinDato);
   } else fila('', 'Límites de partidos');
-  activas.forEach(c => fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : ''));
+  activas.forEach(c => {
+    if (c.tipo === 'poligono' && c.colores) { agregar(caja, 'b', c.nombre); Object.entries(c.colores).forEach(([categoria, color]) => fila(color, categoria)); }
+    else fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : '');
+  });
 }
 function listarFuentes(grupos) {
   const caja = document.getElementById('fuentesCapas');
