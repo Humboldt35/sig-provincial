@@ -315,6 +315,7 @@ document.getElementById('compartir').addEventListener('click', async e => {
 function mostrarVista(v) {
   document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x.dataset.vista === v));
   const w = document.getElementById('windy');
+  if (v === 'pronostico') mostrarSatelite();
   if (v === 'pronostico' && !w.src) w.src = 'https://embed.windy.com/embed2.html?lat=-36.6&lon=-60.2&zoom=5&overlay=wind';
   ['datos', 'pronostico', 'fuentes'].forEach(id => { document.getElementById(id).hidden = v !== id; });
 }

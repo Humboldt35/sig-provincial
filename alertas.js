@@ -60,4 +60,4 @@ async function leerAlertas() {
 }
 function iniciarAlertas(c) { archivoAlertas = c.archivo; leerAlertas(); setInterval(leerAlertas, 10 * 60e3); }
 function capaAlertas() { grupoAlertas = L.layerGroup(); setTimeout(dibujarAlertas); return grupoAlertas; }
-document.getElementById('verAlertas').addEventListener('click', () => mostrarVista('pronostico'));
+document.getElementById('verAlertas').addEventListener('click', () => { mostrarVista('pronostico'); document.getElementById('alertas').scrollIntoView(); });

@@ -47,7 +47,7 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 - `"tipo": "coropleta"`: colorea los partidos con el campo `indicador` de `indicadores.json` (valores por `codigo_indec`). `cortes` define los rangos y `colores` lleva un color más que `cortes`. Se muestra una por vez.
 - `"tipo": "poligono"` y `"tipo": "punto"`: archivos GeoJSON de la carpeta `capas/`.
   Los polígonos y líneas pueden llevar `campo` y `colores` para pintar por categoría, por ejemplo `"campo": "peligro", "colores": {"Alta": "#be1717", "Media": "#e0746c"}`, y `grosor` para el ancho de línea.
-  Los puntos pueden llevar `"icono"`: `bomberos`, `hospital` o `puerto`. Los dibujos están en `iconos.js`; ahí se agregan otros. Sin ícono se ve un círculo de color.
+  Los puntos pueden llevar `"icono"`: `bomberos`, `hospital` o `puerto`. Los dibujos están en `iconos.js`; ahí se agregan otros. Sin ícono se ve un círculo de color. Desde el zoom 8, los que se pisan se corren hasta un ancho de ícono; el dato no cambia de lugar.
   Los archivos van en GeoJSON, coordenadas WGS 84 (EPSG:4326), simplificados y sin datos personales ni información reservada.
 - `"tipo": "wms"`: capa de un GeoServer u otro servicio WMS con `https`. Lleva `servicio` (dirección) y `capa` (nombre). GitHub Pages no puede alojar GeoServer: necesita un servidor propio.
 - `nota`: aclaración que se ve con el botón **i** de la capa y en la vista **Metodología**.
@@ -62,6 +62,10 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 - GitHub puede demorar las lecturas, y las suspende tras 60 días sin actividad en el repositorio. Con más de 3 horas sin lectura, el visor avisa que puede faltar información.
 - Si el canal falla o viene vacío, el visor lo dice y no informa "sin alertas".
 - El manejo de las fallas del canal se basa en lo documentado por el [Observatorio Necochea](https://github.com/observatorio-necochea/mapa) (licencia MIT).
+
+## Imágenes de satélite y radar
+
+El recuadro **Satélite** (`satelite.js`) muestra imágenes del GOES-19 que publica [NOAA](https://www.star.nesdis.noaa.gov/GOES/sector.php?sat=G19&sector=ssa) y se renuevan cada 10 minutos. Las de radar y satélite del SMN no se pueden incrustar: su servicio de datos pide una clave, que hay que solicitarle. Con una autorización del SMN se agregan en el mismo lugar. Mientras tanto, los botones abren su sitio.
 
 ## Alturas de ríos
 
