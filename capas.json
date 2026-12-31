@@ -84,7 +84,7 @@
     "archivo": "https://raw.githubusercontent.com/humboldt35/sig-provincial/alertas-smn/alturas_rios.json",
     "color": "#1f3464",
     "fuente": "Instituto Nacional del Agua (INA), con escalas de Prefectura Naval y otras redes",
-    "fecha": "se leen cada media hora, con posibles demoras",
+    "fecha": "se leen al abrir el visor",
     "descargado": "automática",
     "url": "https://alerta.ina.gob.ar/pub/mapa",
     "nota": "Datos sin validar. Prefectura suele medir una vez por día; los sensores automáticos, varias. Cada altura se mide desde el cero de su propia escala: no sirve para comparar un lugar con otro. Los niveles de alerta y evacuación son valores de referencia de cada escala, no una orden de evacuar. El INA no indica una licencia para este servicio."
