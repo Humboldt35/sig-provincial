@@ -144,6 +144,7 @@
    {
     "nombre": "Puertos con alerta por crecida",
     "tipo": "punto",
+    "icono": "puerto",
     "archivo": "capas/puertos.geojson",
     "color": "#1f3464",
     "campos": [
@@ -295,6 +296,7 @@
    {
     "nombre": "Hospitales y centros con internación",
     "tipo": "punto",
+    "icono": "hospital",
     "archivo": "capas/hospitales.geojson",
     "color": "#22a954",
     "campos": [
@@ -320,6 +322,7 @@
    {
     "nombre": "Cuarteles de bomberos",
     "tipo": "punto",
+    "icono": "bomberos",
     "archivo": "capas/bomberos.geojson",
     "color": "#be1717",
     "campos": [

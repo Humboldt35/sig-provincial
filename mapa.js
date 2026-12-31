@@ -149,7 +149,6 @@ function restaurarEstado() {
 Object.assign(map.createPane('areas').style, {zIndex:420, pointerEvents:'none'});
 const lienzo = L.canvas({pane:'areas'});
 map.createPane('puntos').style.zIndex = 450;
-const svgPuntos = L.svg({pane:'puntos'});
 function agregar(padre, etiqueta, texto) {
   const e = document.createElement(etiqueta); e.textContent = texto || ''; padre.appendChild(e); return e;
 }
@@ -186,7 +185,7 @@ async function crearCapa(c) {
     grupo.on('add', () => { ubicar(); map.on('zoomend', ubicar); }).on('remove', () => map.off('zoomend', ubicar));
     return grupo;
   }
-  if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => L.circleMarker(p, {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:c.color, fillOpacity:1}).bindTooltip(rotuloPunto(c, f.properties))});
+  if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => marca(p, c.color, c.icono).bindTooltip(rotuloPunto(c, f.properties))});
   return L.geoJSON(datos, {interactive: !c.colores,
     style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
     onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },
@@ -194,7 +193,7 @@ async function crearCapa(c) {
 }
 function dibujarLeyenda() {
   const caja = document.querySelector('.map-legend'); caja.innerHTML = '';
-  const fila = (color, texto, clase) => { const d = agregar(caja, 'div'), m = agregar(d, 'span'); m.className = 'legend-swatch ' + (clase || ''); if (color) m.style.background = color; agregar(d, 'span', texto); };
+  const fila = (color, texto, clase, icono) => { const d = agregar(caja, 'div'), m = agregar(d, 'span'); m.className = 'legend-swatch ' + (clase || ''); if (color) m.style.background = color; if (ICONOS[icono]) { m.classList.add('con-icono'); m.style.setProperty('--color', color); m.innerHTML = dibujoIcono(icono); } agregar(d, 'span', texto); };
   if (coropleta) {
     const c = coropleta, k = c.cortes, n = v => v.toLocaleString('es-AR');
     agregar(caja, 'b', c.nombre + (c.unidad ? `, ${c.unidad}` : '')); agregar(caja, 'small', c.fecha);
@@ -207,7 +206,7 @@ function dibujarLeyenda() {
       agregar(caja, 'b', c.nombre); niveles.forEach(n => fila(COLOR_ALERTA[n], 'Severidad: ' + n.toLowerCase()));
       if (!niveles.length) agregar(caja, 'small', problemaAlertas() ? 'Sin datos confiables' : 'Ninguna en la provincia'); return;
     }
-    if (c.tipo === 'rios') { agregar(caja, 'b', c.nombre); Object.values(ESTADO_RIO).forEach(e => fila(e.color, e.texto, 'punto')); return; }
+    if (c.tipo === 'rios') { agregar(caja, 'b', c.nombre); Object.values(ESTADO_RIO).forEach(e => fila(e.color, e.texto, 'punto')); Object.entries(TENDENCIA).forEach(([k, t]) => fila('#5f6f79', 'El nivel ' + (k === 'permanece' ? 'está ' : '') + t.slice(2), 'punto', k)); return; }
     if (c.tipo === 'wms') {
       agregar(caja, 'b', c.nombre); const m = agregar(caja, 'img'); m.alt = 'Referencias de ' + c.nombre; m.onerror = () => m.remove();
       m.src = c.servicio + '?' + new URLSearchParams({service:'WMS', version:'1.1.1', request:'GetLegendGraphic', format:'image/png', layer:c.capa}); return;
@@ -218,7 +217,7 @@ function dibujarLeyenda() {
       const doble = agregar(caja, 'section'); doble.className = 'doble'; doble.append(...[...caja.children].slice(antes, -1)); return;
     }
     if (c.tipo === 'poligono' && c.colores) { agregar(caja, 'b', c.nombre); Object.entries(c.colores).forEach(([categoria, color]) => fila(color, categoria)); }
-    else fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : '');
+    else fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : '', c.icono);
   });
 }
 function listarFuentes(grupos) {
@@ -230,7 +229,9 @@ function listarFuentes(grupos) {
     if (c.nota) agregar(caja, 'p', c.nota).className = 'muted';
   });
 }
-leer('capas.json').then(grupos => {
+// Espera a que estén cargados los demás archivos .js, que este bloque usa.
+const documentoListo = new Promise(r => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', r) : r());
+Promise.all([leer('capas.json'), documentoListo]).then(([grupos]) => {
   coropletas = grupos.flatMap(g => g.capas).filter(c => c.tipo === 'coropleta');
   listarFuentes(grupos);
   const smn = grupos.flatMap(g => g.capas).find(c => c.tipo === 'alertas'); if (smn) iniciarAlertas(smn);
@@ -243,6 +244,7 @@ leer('capas.json').then(grupos => {
     g.capas.forEach(c => {
       const fila = agregar(d, 'div'); fila.className = 'capa';
       const l = agregar(fila, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo && !c.servicio;
+      if (ICONOS[c.icono]) { const m = agregar(l, 'span'); m.className = 'legend-swatch punto con-icono'; m.style.background = c.color; m.style.setProperty('--color', c.color); m.innerHTML = dibujoIcono(c.icono); }
       agregar(l, 'span', c.nombre + (i.disabled ? ' (en preparación)' : ''));
       casillas.set(c, i);
       if (c.fuente) {
