@@ -33,4 +33,35 @@ summary{font-size:12px;font-weight:600;padding:8px 0;cursor:pointer;border-botto
 .vista{inset:0;height:100%;z-index:1100}#pronostico:not([hidden]){display:flex;flex-direction:column}
 .smn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 20px;font-size:13px;border-bottom:1px solid #cae7ea}.smn a{background:#111;color:#fff;border-radius:4px;padding:8px 12px;text-decoration:none}.smn span{color:#5f5f5f;font-size:12px}
 #windy{flex:1;border:0;width:100%;min-height:0}
-.rotulo{background:none;border:0;box-shadow:none;font-weight:800;font-size:13px}.rotulo:before{display:none}
+.rotulo{background:none;border:0;box-shadow:none;padding:0;font-weight:700;font-size:16px;color:#111;text-shadow:0 0 2px #fff,0 0 2px #fff,0 0 3px #fff,0 0 4px #fff}.rotulo-partido{background:none;border:0;box-shadow:none;padding:0;font-size:11px;color:#222;text-shadow:0 0 2px #fff,0 0 3px #fff}.rotulo-partido:before{display:none}.legend-swatch.zona{border:2px solid #000}.map-legend .doble{display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,auto);column-gap:18px}.rotulo:before{display:none}
+
+.map-legend{display:block;max-width:240px;font-size:11px}.map-legend div{display:flex;align-items:center;gap:7px;padding:2px 0}.map-legend b,.map-legend small{display:block}.map-legend b{color:#111;font-size:12px}.map-legend small{margin-bottom:4px}
+.legend-swatch{flex:none}.legend-swatch.punto{width:11px;height:11px;border-radius:50%;margin:0 3px;border:0}
+#selectedData{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;margin:10px 0 0;font-size:12px}#selectedData:empty{display:none}#selectedData dt{color:#5f6f79}#selectedData dd{margin:0;font-weight:600;text-align:right;color:#111}
+#fuentes h3{font-size:14px;margin:16px 0 4px}#fuentes p{max-width:75ch;margin:0 0 8px}#fuentes h2+p{margin-top:0}#fuentesCapas .muted{font-size:13px}
+@media(max-width:760px){.map-legend{left:auto;right:8px;max-width:158px;font-size:10px;padding:7px 9px}.map-legend div{padding:1px 0}}
+.map-legend{max-height:calc(100% - 110px);overflow-y:auto}.map-legend img{display:block;max-width:100%}
+
+.acciones{display:flex;gap:8px}
+.capa{display:flex;align-items:center}.capa label{flex:1}.capa button{flex:none;width:28px;height:28px;border:0;background:none;cursor:pointer;font:600 12px "Encode Sans",sans-serif;color:#304754}.capa button::first-letter{color:inherit}.capa button:hover,.capa button[aria-expanded=true]{background:#cae7ea;border-radius:50%}
+.capa-info{font-size:12px;line-height:1.5;color:#304754;background:#f3f7f8;border-radius:6px;padding:8px 10px;margin:2px 0 8px}
+button:focus-visible,summary:focus-visible,.tabla-marco:focus-visible{outline:3px solid #00aec3;outline-offset:1px}
+.vista h2{font-size:22px;margin:22px 0 8px;color:#111}.vista h2:first-child{margin-top:0}
+.datos-cabeza{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}.datos-cabeza h2{margin:0 0 4px}.datos-cabeza p{margin:0}
+#datos:not([hidden]){display:flex;flex-direction:column}.tabla-marco{overflow:auto;flex:1;min-height:0;border:1px solid #dce4e8;border-radius:6px}
+#tabla{border-collapse:collapse;width:100%;font-size:13px}#tabla th,#tabla td{padding:7px 12px;text-align:right;border-bottom:1px solid #e6edf0;font-variant-numeric:tabular-nums}#tabla th{position:sticky;top:0;background:#cae7ea;vertical-align:bottom}#tabla th:first-child,#tabla td:first-child{text-align:left}
+#tabla button{border:0;background:none;padding:4px 0;font:inherit;text-align:inherit;cursor:pointer;color:#111}#tabla th button{font-weight:600}#tabla td button{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:760px){nav{flex-wrap:wrap}.map-toolbar{padding:0 12px}.map-subtitle{display:none}.reset-button{padding:8px}.vista{padding:16px!important}#pronostico.vista{padding:0!important}}
+
+#verAlertas.activo{background:#111;color:#fff;border-color:#111}
+#pronostico:not([hidden]){overflow-y:auto}#alertas{padding:16px 20px;border-bottom:1px solid #cae7ea;font-size:14px;line-height:1.5}#alertas h2{margin:0 0 8px;font-size:20px}#alertas p{margin:0 0 6px;max-width:80ch}#alertas .muted{font-size:12px;margin-top:10px}
+.alerta-problema{background:#cae7ea;border-radius:6px;padding:10px 12px;font-weight:600;color:#111}
+.alerta{border:2px solid;border-radius:6px;padding:12px 14px;margin:0 0 10px;color:#111}.alerta h3{margin:0 0 2px;font-size:16px}.alerta-dato{font-weight:600}
+#alertas summary{border:0;padding:6px 0;font-size:13px}#pronostico #windy{flex:1 0 420px}
+#selectedAlerts p{margin:10px 0 0;padding:8px 10px;border:2px solid;border-radius:6px;background:#fff;font-size:12px;line-height:1.45;color:#111}
+@media(max-width:760px){.acciones{flex-wrap:wrap;justify-content:flex-end}.map-title{display:none}.acciones .reset-button{padding:8px 9px;white-space:nowrap}}
+
+@media(max-width:760px){nav{gap:2px;margin-left:-8px}nav button{font-size:12px;padding:8px;white-space:nowrap}.acciones{gap:5px}.acciones button{font-size:10px;padding:7px 8px;white-space:nowrap}}
+.marca{display:flex;align-items:center;gap:18px}.marca img{height:54px;width:auto;flex:none}.marca>div{border-left:1px solid #c9d3d7;padding-left:18px}
+@media(max-width:1080px){.marca img{height:44px}.marca .brand-subtitle{display:none}}
+@media(max-width:760px){.marca{flex-direction:column;align-items:flex-start;gap:6px}.marca img{height:auto;width:min(100%,300px)}.marca>div{border:0;padding:0}}

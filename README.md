@@ -36,11 +36,38 @@ Para cruzar indicadores usar `codigo_indec` (texto de 5 dígitos; Chascomús 062
 6. Guardar. GitHub informará la URL de publicación, normalmente:
    `https://humboldt35.github.io/sig-provincial/`
 
+## Agregar o actualizar capas
+
+La forma más simple es abrir `agregar.html` en el sitio publicado (`https://humboldt35.github.io/sig-provincial/agregar.html`). Lee un GeoJSON o un shapefile en ZIP, muestra la vista previa y genera los dos archivos que hay que subir: la capa, a `capas/`, y `capas.json`, a la raíz. No requiere editar código.
+
+Detalle del formato, para editarlo a mano:
+
+Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descargado` y `url`, que alimentan la vista **Metodología**.
+
+- `"tipo": "coropleta"`: colorea los partidos con el campo `indicador` de `indicadores.json` (valores por `codigo_indec`). `cortes` define los rangos y `colores` lleva un color más que `cortes`. Se muestra una por vez.
+- `"tipo": "poligono"` y `"tipo": "punto"`: archivos GeoJSON de la carpeta `capas/`.
+  Los polígonos y líneas pueden llevar `campo` y `colores` para pintar por categoría, por ejemplo `"campo": "peligro", "colores": {"Alta": "#be1717", "Media": "#e0746c"}`, y `grosor` para el ancho de línea.
+  Los archivos van en GeoJSON, coordenadas WGS 84 (EPSG:4326), simplificados y sin datos personales ni información reservada.
+- `"tipo": "wms"`: capa de un GeoServer u otro servicio WMS con `https`. Lleva `servicio` (dirección) y `capa` (nombre). GitHub Pages no puede alojar GeoServer: necesita un servidor propio.
+- `nota`: aclaración que se ve con el botón **i** de la capa y en la vista **Metodología**.
+- `"archivo": null`: la capa figura como "en preparación".
+
+## Alertas del SMN
+
+`.github/workflows/alertas-smn.yml` lee cada media hora el canal de alertas del SMN con `scripts/alertas_smn.py` y guarda el resultado en la rama `alertas-smn`, que contiene un solo archivo y se reemplaza en cada lectura. No modifica `main`.
+
+- Empieza a funcionar cuando el archivo está en `main`. Para la primera lectura: **Actions → Alertas del SMN → Run workflow**.
+- Si la subida falla por permisos: **Settings → Actions → General → Workflow permissions → Read and write permissions**.
+- GitHub puede demorar las lecturas, y las suspende tras 60 días sin actividad en el repositorio. Con más de 3 horas sin lectura, el visor avisa que puede faltar información.
+- Si el canal falla o viene vacío, el visor lo dice y no informa "sin alertas".
+- El manejo de las fallas del canal se basa en lo documentado por el [Observatorio Necochea](https://github.com/observatorio-necochea/mapa) (licencia MIT).
+
 ## Fuentes y atribución
 
 - Límites de partidos: ARBA, Gobierno de la Provincia de Buenos Aires, catálogo Datos Abiertos PBA. Licencia informada: Creative Commons Atribución 4.0. Consultar metadatos y versión al descargar: https://catalogo.datos.gba.gob.ar/dataset/partidos
 - Mapa base: © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
 - Biblioteca de mapas: Leaflet 1.9.4. https://leafletjs.com/
+- Lectura de shapefiles: shpjs 6.1.0 (`vendor/`). https://github.com/calvinmetcalf/shapefile-js
 
 ## Próximas etapas
 

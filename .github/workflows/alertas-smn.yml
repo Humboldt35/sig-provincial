@@ -1,0 +1,35 @@
+# Lee las alertas del SMN y las guarda en la rama "alertas-smn", que contiene solo ese archivo.
+# No hace cambios en main ni vuelve a publicar el sitio. GitHub ejecuta las tareas programadas
+# desde la rama principal y puede demorarlas; en repositorios públicos las suspende tras 60 días sin actividad.
+name: Alertas del SMN
+on:
+  schedule:
+    - cron: "11,41 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: alertas-smn
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install --quiet shapely==2.1.2
+      - name: Leer el canal
+        run: |
+          mkdir -p /tmp/salida
+          git fetch --depth 1 origin alertas-smn && git show FETCH_HEAD:alertas_smn.json > /tmp/anterior.json || rm -f /tmp/anterior.json
+          python3 scripts/alertas_smn.py /tmp/salida/alertas_smn.json /tmp/anterior.json
+      - name: Guardar en la rama alertas-smn
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd /tmp/salida
+          git init --quiet --initial-branch alertas-smn
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add alertas_smn.json
+          git commit --quiet -m "Alertas del SMN"
+          git push --quiet --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" alertas-smn

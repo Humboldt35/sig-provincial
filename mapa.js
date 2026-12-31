@@ -10,6 +10,35 @@ const styleHover = {color:'#000000', weight:2.2, fillColor:'#74cbd8', fillOpacit
 let partyLayer = null;
 let parties = [];
 let selectedLayer = null;
+let coropleta = null;      // capa de capas.json que colorea los partidos (una por vez)
+let indicadores = null;    // valores por codigo_indec, de indicadores.json
+let coropletas = [];
+const activas = new Set(); // capas encendidas, para la leyenda
+
+const capaZonas = () => [...activas].find(c => c.tipo === 'zonas');
+const formato = (v, c) => v == null ? c.sinDato : v.toLocaleString('es-AR', {minimumFractionDigits: c.decimales, maximumFractionDigits: c.decimales}) + (c.unidad ? ' ' + c.unidad : '');
+const valor = (feature, c) => indicadores?.[feature.properties.codigo_indec]?.[c.indicador] ?? null;
+function estiloPartido(feature) {
+  const zonas = capaZonas();
+  if (!coropleta) return zonas ? {color:'#7d7d7d', weight:0.9, opacity:1, fillColor:zonas.colores[feature.properties[zonas.campo]], fillOpacity:0.85} : styleDefault;
+  const v = valor(feature, coropleta);
+  const i = coropleta.cortes.filter(k => v >= k).length;
+  return {color:'#333333', weight:0.8, opacity:0.9, fillColor: v == null ? '#ffffff' : coropleta.colores[i], fillOpacity: v == null ? 0.6 : 0.8};
+}
+const estiloElegido = () => coropleta ? {color:'#000000', weight:3.2} : {color:'#000000', weight:2.8, fillColor:'#00aec3', fillOpacity:0.62};
+function mostrarFicha(feature) {
+  const p = feature.properties;
+  document.getElementById('selectedInfo').textContent = [`Código INDEC: ${p.codigo_indec}`, `Zona de Defensa Civil ${p.zona_dc}`, ...p.sectores_insulares].join(' · ');
+  const dl = document.getElementById('selectedData'); dl.innerHTML = '';
+  const avisos = document.getElementById('selectedAlerts'); avisos.innerHTML = '';
+  alertasDePartido(p.codigo_indec).forEach(a => { const e = agregar(avisos, 'p', `${a.tipo} del SMN: ${a.titular || a.evento}. ${periodo(a)}.`); e.style.borderColor = COLOR_ALERTA[a.severidad] || '#838383'; });
+  if (indicadores) coropletas.forEach(c => { agregar(dl, 'dt', c.nombre); agregar(dl, 'dd', formato(valor(feature, c), c)); });
+}
+function pintarPartidos() {
+  if (!partyLayer) return;
+  partyLayer.setStyle(estiloPartido);
+  if (selectedLayer) { selectedLayer.setStyle(estiloElegido()); selectedLayer.bringToFront(); mostrarFicha(selectedLayer.feature); }
+}
 
 const status = document.getElementById('dataStatus');
 const notice = document.getElementById('loadingNotice');
@@ -26,17 +55,17 @@ function normalize(s) { return String(s).normalize('NFD').replace(/[\u0300-\u036
 function selectFeature(layer, feature) {
   if (selectedLayer) partyLayer.resetStyle(selectedLayer);
   selectedLayer = layer;
-  layer.setStyle({color:'#000000',weight:2.8,fillColor:'#00aec3',fillOpacity:0.62});
+  layer.setStyle(estiloElegido()); layer.bringToFront();
   const name = getPartyName(feature);
   document.getElementById('selectedName').textContent = name;
-  document.getElementById('selectedInfo').textContent = [`Código INDEC: ${feature.properties.codigo_indec}`, `Zona de Defensa Civil ${feature.properties.zona_dc}`, ...feature.properties.sectores_insulares].join(' · ');
+  mostrarFicha(feature); guardarEstado();
   if (layer.getBounds) map.fitBounds(layer.getBounds(), {padding:[35,35],maxZoom:10});
 }
 function onEachFeature(feature, layer) {
   const name = getPartyName(feature);
-  layer.bindTooltip(name, {sticky:true});
+  layer.bindTooltip(() => (coropleta ? `${name}: ${formato(valor(feature, coropleta), coropleta)}` : name) + (capaZonas() ? ` · Zona ${feature.properties.zona_dc}` : ''), {sticky:true});
   layer.on({
-    mouseover: () => { if (layer !== selectedLayer) layer.setStyle(styleHover); },
+    mouseover: () => { if (layer !== selectedLayer) layer.setStyle(coropleta ? {color:'#000000', weight:2.2} : styleHover); },
     mouseout: () => { if (layer !== selectedLayer) partyLayer.resetStyle(layer); },
     click: () => selectFeature(layer, feature)
   });
@@ -68,10 +97,11 @@ fetch('partidos.geojson', {cache: 'no-cache'})
   .then(data => {
     if (!data.features || !data.features.length) throw new Error('El archivo GeoJSON todavía no contiene polígonos.');
     parties = data.features;
-    partyLayer = L.geoJSON(data, {style:()=>styleDefault,onEachFeature}).addTo(map);
+    partyLayer = L.geoJSON(data, {style:estiloPartido,onEachFeature}).addTo(map);
     map.fitBounds(partyLayer.getBounds(), {padding:[20,20]});
     notice.style.display='none';
     status.textContent = `${parties.length} partidos cargados`;
+    restaurarEstado(); dibujarTabla();
     document.querySelector('.map-subtitle').textContent = `División político-administrativa · ${parties.length} partidos`;
   })
   .catch(err => {
@@ -87,42 +117,200 @@ document.getElementById('resetView').addEventListener('click', () => {
   selectedLayer = null;
   document.getElementById('selectedName').textContent='Ninguno';
   document.getElementById('selectedInfo').textContent='Seleccioná un polígono en el mapa o buscá un partido.';
-  search.value=''; results.innerHTML='';
+  document.getElementById('selectedData').innerHTML=''; document.getElementById('selectedAlerts').innerHTML='';
+  search.value=''; results.innerHTML=''; guardarEstado();
 });
 
-// Capas: se agregan en capas.json indicando el archivo GeoJSON
+// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, zonas (polígonos con número), wms (GeoServer), alertas (SMN, ver alertas.js).
+// Sin tipo, se usa el comportamiento original (color fijo o por campo).
 const panel = document.getElementById('capas');
+const casillas = new Map(); // capa -> casilla
+
+// El enlace guarda las capas encendidas y el partido elegido: #capas=...&partido=06609
+const clave = c => normalize(c.nombre).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const inicial = new URLSearchParams(location.hash.slice(1));
+let restaurado = false;
+function guardarEstado() {
+  if (!restaurado) return;
+  const q = [], capas = [...casillas].filter(([, i]) => i.checked).map(([c]) => clave(c));
+  if (capas.length) q.push('capas=' + capas.join(','));
+  if (selectedLayer) q.push('partido=' + selectedLayer.feature.properties.codigo_indec);
+  history.replaceState(null, '', q.length ? '#' + q.join('&') : location.pathname + location.search);
+}
+function restaurarEstado() {
+  if (restaurado || !partyLayer || !casillas.size) return;
+  const pedidas = (inicial.get('capas') || '').split(',');
+  const partido = partyLayer.getLayers().find(l => l.feature.properties.codigo_indec === inicial.get('partido'));
+  restaurado = true;
+  casillas.forEach((i, c) => { if (pedidas.includes(clave(c)) && !i.disabled) { i.checked = true; i.closest('details').open = true; i.dispatchEvent(new Event('change')); } });
+  if (partido) selectFeature(partido, partido.feature);
+}
+// Los polígonos van en un lienzo que no recibe clics, para poder elegir el partido de abajo.
+Object.assign(map.createPane('areas').style, {zIndex:420, pointerEvents:'none'});
+const lienzo = L.canvas({pane:'areas'});
+map.createPane('puntos').style.zIndex = 450;
+const svgPuntos = L.svg({pane:'puntos'});
 function agregar(padre, etiqueta, texto) {
   const e = document.createElement(etiqueta); e.textContent = texto || ''; padre.appendChild(e); return e;
 }
-fetch('capas.json', {cache: 'no-cache'}).then(r => r.json()).then(grupos => grupos.forEach(g => {
-  const d = agregar(panel, 'details'); d.open = g.grupo === 'Territorio';
-  agregar(d, 'summary', g.grupo);
-  g.capas.forEach(c => {
-    const l = agregar(d, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo;
-    agregar(l, 'span', c.nombre + (c.archivo ? '' : ' (en preparación)'));
-    let capa;
-    i.addEventListener('change', async () => {
-      if (!i.checked) { if (capa) map.removeLayer(capa); return; }
-      try {
-        if (!capa) {
-          const r = await fetch(c.archivo, {cache: 'no-cache'}); if (!r.ok) throw new Error();
-          capa = L.geoJSON(await r.json(), {interactive: !c.colores,
-            style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
-            onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },
-            pointToLayer: (f, p) => L.circleMarker(p, {radius: 6})});
+async function leer(archivo) { const r = await fetch(archivo, {cache:'no-cache'}); if (!r.ok) throw new Error(archivo); return r.json(); }
+function rotuloPunto(c, p) {
+  const caja = document.createElement('div');
+  c.campos.forEach(([k, t]) => { if (p[k] != null) agregar(caja, t ? 'div' : 'b', (t ? t + ': ' : '') + p[k]); });
+  return caja;
+}
+async function crearCapa(c) {
+  if (c.tipo === 'alertas') return capaAlertas();
+  if (c.tipo === 'wms') return L.tileLayer.wms(c.servicio, {pane:'areas', layers:c.capa, format:'image/png', transparent:true, opacity:0.75});
+  const datos = await leer(c.archivo);
+  if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
+  if (c.tipo === 'zonas') {
+    // El color va en los partidos (estiloPartido); acá, el límite de cada zona, su número y los nombres de partidos que entran.
+    const numeros = datos.features.flatMap(f => f.properties.rotulos.map(p => L.tooltip(p, {permanent:true, direction:'center', className:'rotulo', content:f.properties[c.campo]})));
+    const nombres = L.layerGroup();
+    const ubicar = () => {
+      nombres.clearLayers();
+      if (map.getZoom() < 7) return;
+      const grados = map.getSize().x / (map.getBounds().getEast() - map.getBounds().getWest());
+      const puntos = numeros.map(n => map.latLngToLayerPoint(n.getLatLng()));
+      parties.forEach(f => {
+        const [lat, lon, ancho] = datos.nombres[f.properties.codigo_indec], nombre = getPartyName(f), mitad = nombre.length * 3.2;
+        if (ancho * grados < mitad * 2 + 4) return;
+        const q = map.latLngToLayerPoint([lat, lon]), choca = puntos.some(n => Math.abs(n.x - q.x) < mitad + 14 && Math.abs(n.y - q.y) < 17);
+        nombres.addLayer(L.tooltip([lat, lon], {permanent:true, direction:'center', className:'rotulo-partido', content:nombre, offset:[0, choca ? 17 : 0]}));
+      });
+    };
+    const limites = L.geoJSON(datos, {pane:'areas', interactive:false, style: () => ({renderer:lienzo, color:c.color, weight:2.6, lineJoin:'round', fill:false})});
+    const grupo = L.layerGroup([limites, nombres, ...numeros]);
+    grupo.on('add', () => { ubicar(); map.on('zoomend', ubicar); }).on('remove', () => map.off('zoomend', ubicar));
+    return grupo;
+  }
+  if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => L.circleMarker(p, {pane:'puntos', renderer:svgPuntos, radius:7, color:'#ffffff', weight:2, fillColor:c.color, fillOpacity:1}).bindTooltip(rotuloPunto(c, f.properties))});
+  return L.geoJSON(datos, {interactive: !c.colores,
+    style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
+    onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },
+    pointToLayer: (f, p) => L.circleMarker(p, {radius: 6})});
+}
+function dibujarLeyenda() {
+  const caja = document.querySelector('.map-legend'); caja.innerHTML = '';
+  const fila = (color, texto, clase) => { const d = agregar(caja, 'div'), m = agregar(d, 'span'); m.className = 'legend-swatch ' + (clase || ''); if (color) m.style.background = color; agregar(d, 'span', texto); };
+  if (coropleta) {
+    const c = coropleta, k = c.cortes, n = v => v.toLocaleString('es-AR');
+    agregar(caja, 'b', c.nombre + (c.unidad ? `, ${c.unidad}` : '')); agregar(caja, 'small', c.fecha);
+    c.colores.forEach((color, i) => fila(color, i === 0 ? `Menos de ${n(k[0])}` : i === k.length ? `${n(k[i-1])} o más` : c.decimales ? `${n(k[i-1])} a menos de ${n(k[i])}` : `${n(k[i-1])} a ${n(k[i]-1)}`));
+    if (parties.some(f => valor(f, c) == null)) fila('#ffffff', c.sinDato);
+  } else fila('', 'Límites de partidos');
+  activas.forEach(c => {
+    if (c.tipo === 'alertas') {
+      const niveles = [...new Set(vigentes().filter(a => a.geometria).map(a => a.severidad))];
+      agregar(caja, 'b', c.nombre); niveles.forEach(n => fila(COLOR_ALERTA[n], 'Severidad: ' + n.toLowerCase()));
+      if (!niveles.length) agregar(caja, 'small', problemaAlertas() ? 'Sin datos confiables' : 'Ninguna en la provincia'); return;
+    }
+    if (c.tipo === 'wms') {
+      agregar(caja, 'b', c.nombre); const m = agregar(caja, 'img'); m.alt = 'Referencias de ' + c.nombre; m.onerror = () => m.remove();
+      m.src = c.servicio + '?' + new URLSearchParams({service:'WMS', version:'1.1.1', request:'GetLegendGraphic', format:'image/png', layer:c.capa}); return;
+    }
+    if (c.tipo === 'zonas') {
+      agregar(caja, 'b', c.nombre); if (coropleta) { fila('#ffffff', 'Límite de zona', 'zona'); return; }
+      const antes = caja.children.length; Object.entries(c.colores).forEach(([z, color]) => fila(color, z));
+      const doble = agregar(caja, 'section'); doble.className = 'doble'; doble.append(...[...caja.children].slice(antes, -1)); return;
+    }
+    if (c.tipo === 'poligono' && c.colores) { agregar(caja, 'b', c.nombre); Object.entries(c.colores).forEach(([categoria, color]) => fila(color, categoria)); }
+    else fila(c.color, c.nombre, c.tipo === 'punto' ? 'punto' : '');
+  });
+}
+function listarFuentes(grupos) {
+  const caja = document.getElementById('fuentesCapas');
+  grupos.flatMap(g => g.capas).filter(c => c.fuente).forEach(c => {
+    agregar(caja, 'h3', c.nombre);
+    const p = agregar(caja, 'p', `${c.fuente}. Datos: ${c.fecha}. Descarga: ${c.descargado}. `);
+    if (/^https:/.test(c.url)) { const a = agregar(p, 'a', 'Ver origen'); a.href = c.url; a.target = '_blank'; a.rel = 'noopener'; }
+    if (c.nota) agregar(caja, 'p', c.nota).className = 'muted';
+  });
+}
+leer('capas.json').then(grupos => {
+  coropletas = grupos.flatMap(g => g.capas).filter(c => c.tipo === 'coropleta');
+  listarFuentes(grupos);
+  const smn = grupos.flatMap(g => g.capas).find(c => c.tipo === 'alertas'); if (smn) iniciarAlertas(smn);
+  // Los valores se leen al inicio porque también alimentan la ficha del partido.
+  leer('indicadores.json').then(d => { indicadores = d; pintarPartidos(); dibujarTabla(); }).catch(() => {});
+  grupos.forEach(g => {
+    const d = agregar(panel, 'details'); d.open = ['Territorio', 'Amenazas'].includes(g.grupo);
+    agregar(d, 'summary', g.grupo);
+    g.capas.forEach(c => {
+      const fila = agregar(d, 'div'); fila.className = 'capa';
+      const l = agregar(fila, 'label'), i = agregar(l, 'input'); i.type = 'checkbox'; i.disabled = !c.archivo && !c.servicio;
+      agregar(l, 'span', c.nombre + (i.disabled ? ' (en preparación)' : ''));
+      casillas.set(c, i);
+      if (c.fuente) {
+        const b = agregar(fila, 'button', 'i'), t = agregar(d, 'p', [`Fuente: ${c.fuente}.`, `Datos: ${c.fecha}.`, c.nota].filter(Boolean).join(' '));
+        b.type = 'button'; b.setAttribute('aria-label', 'Información de ' + c.nombre); b.setAttribute('aria-expanded', 'false'); t.className = 'capa-info'; t.hidden = true;
+        b.addEventListener('click', () => { t.hidden = !t.hidden; b.setAttribute('aria-expanded', String(!t.hidden)); });
+      }
+      let capa;
+      i.addEventListener('change', async () => {
+        if (c.tipo === 'coropleta') {
+          try {
+            if (!indicadores) indicadores = await leer('indicadores.json');
+            if (i.checked) coropletas.forEach(x => { if (x !== c) casillas.get(x).checked = false; });
+            coropleta = coropletas.find(x => casillas.get(x).checked) || null;
+            pintarPartidos(); dibujarLeyenda(); guardarEstado();
+          } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+          return;
         }
-        if (i.checked) capa.addTo(map);
-      } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+        if (!i.checked) { if (capa) map.removeLayer(capa); activas.delete(c); if (c.tipo === 'zonas') pintarPartidos(); dibujarLeyenda(); guardarEstado(); return; }
+        try {
+          if (!capa) capa = await crearCapa(c);
+          if (i.checked) { capa.addTo(map); if (c.tipo) activas.add(c); if (c.tipo === 'zonas') pintarPartidos(); dibujarLeyenda(); guardarEstado(); }
+        } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+      });
     });
   });
-})).catch(() => agregar(panel, 'p', 'No se pudo leer capas.json.'));
+  restaurarEstado(); dibujarTabla();
+}).catch(() => agregar(panel, 'p', 'No se pudo leer capas.json.'));
 
-document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
-  const v = b.dataset.vista;
-  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x === b));
-  const p = document.getElementById('pronostico'), w = document.getElementById('windy');
+// Vista Datos: tabla de partidos, ordenable y descargable
+let orden = ['nombre', 1];
+const columnas = () => [...coropletas, {nombre:'Hospitales con internación', indicador:'hospitales', decimales:0, sinDato:'Sin dato'}, {nombre:'Cuarteles de bomberos', indicador:'cuarteles', decimales:0, sinDato:'Sin dato'}];
+function dibujarTabla() {
+  if (!indicadores || !parties.length || !coropletas.length) return;
+  const tabla = document.getElementById('tabla'), cols = columnas(), [k, sentido] = orden, porClave = cols.find(c => c.indicador === k);
+  const filas = [...parties].sort((a, b) => {
+    const nombre = getPartyName(a).localeCompare(getPartyName(b), 'es');
+    if (!porClave) return sentido * nombre;
+    const x = valor(a, porClave), y = valor(b, porClave);
+    return x == null ? (y == null ? nombre : 1) : y == null ? -1 : sentido * (x - y) || nombre;
+  });
+  tabla.innerHTML = '';
+  const cabeza = agregar(agregar(tabla, 'thead'), 'tr'), cuerpo = agregar(tabla, 'tbody');
+  [{nombre:'Partido', indicador:'nombre'}, ...cols].forEach(c => {
+    const th = agregar(cabeza, 'th'), activo = c.indicador === k, b = agregar(th, 'button', c.nombre + (c.unidad ? ` (${c.unidad})` : '') + (activo ? (sentido > 0 ? ' ↑' : ' ↓') : ''));
+    th.scope = 'col'; th.setAttribute('aria-sort', activo ? (sentido > 0 ? 'ascending' : 'descending') : 'none'); b.type = 'button';
+    b.addEventListener('click', () => { orden = [c.indicador, activo ? -sentido : c.indicador === 'nombre' ? 1 : -1]; dibujarTabla(); });
+  });
+  filas.forEach(f => {
+    const tr = agregar(cuerpo, 'tr'), b = agregar(agregar(tr, 'td'), 'button', getPartyName(f)); b.type = 'button';
+    b.addEventListener('click', () => { mostrarVista('mapa'); const l = partyLayer.getLayers().find(x => x.feature === f); selectFeature(l, f); });
+    cols.forEach(c => agregar(tr, 'td', formato(valor(f, c), {...c, unidad:''})));
+  });
+}
+document.getElementById('descargar').addEventListener('click', () => {
+  if (!indicadores) return;
+  const cols = columnas(), celda = t => /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  const lineas = [['codigo_indec', 'partido', ...cols.map(c => c.indicador)], ...parties.map(f => [f.properties.codigo_indec, getPartyName(f), ...cols.map(c => valor(f, c) ?? '')])];
+  const a = document.createElement('a'); a.download = 'sig-provincial-partidos.csv';
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + lineas.map(l => l.map(x => celda(String(x))).join(',')).join('\r\n')], {type:'text/csv'})); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+document.getElementById('compartir').addEventListener('click', async e => {
+  const b = e.currentTarget, texto = b.textContent;
+  try { await navigator.clipboard.writeText(location.href); b.textContent = 'Enlace copiado'; } catch { b.textContent = 'Copialo de la barra de direcciones'; }
+  setTimeout(() => { b.textContent = texto; }, 2500);
+});
+
+function mostrarVista(v) {
+  document.querySelectorAll('nav button').forEach(x => x.setAttribute('aria-pressed', x.dataset.vista === v));
+  const w = document.getElementById('windy');
   if (v === 'pronostico' && !w.src) w.src = 'https://embed.windy.com/embed2.html?lat=-36.6&lon=-60.2&zoom=5&overlay=wind';
-  p.hidden = v !== 'pronostico';
-  document.getElementById('fuentes').hidden = v !== 'fuentes';
-}));
+  ['datos', 'pronostico', 'fuentes'].forEach(id => { document.getElementById(id).hidden = v !== id; });
+}
+document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => mostrarVista(b.dataset.vista)));
