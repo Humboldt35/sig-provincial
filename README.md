@@ -5,7 +5,7 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 ## Qué incluye esta versión
 
 - Interfaz inicial adaptable a escritorio y celular.
-- Mapa base OpenStreetMap mediante Leaflet.
+- Mapas de fondo Argenmap (IGN) y OpenStreetMap, a elección, mediante Leaflet.
 - Panel lateral con buscador de partidos.
 - Selección de polígonos, resaltado y zoom automático.
 - Estructura preparada para incorporar capas temáticas.
@@ -78,7 +78,7 @@ La misma tarea lee con `scripts/alturas_rios.py` las últimas alturas que public
 ## Fuentes y atribución
 
 - Límites de partidos: ARBA, Gobierno de la Provincia de Buenos Aires, catálogo Datos Abiertos PBA. Licencia informada: Creative Commons Atribución 4.0. Consultar metadatos y versión al descargar: https://catalogo.datos.gba.gob.ar/dataset/partidos
-- Mapa base: © OpenStreetMap contributors. https://www.openstreetmap.org/copyright
+- Mapas de fondo: Argenmap, Instituto Geográfico Nacional (https://www.ign.gob.ar), y © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
 - Biblioteca de mapas: Leaflet 1.9.4. https://leafletjs.com/
 - Lectura de shapefiles: shpjs 6.1.0 (`vendor/`). https://github.com/calvinmetcalf/shapefile-js
 
@@ -96,4 +96,4 @@ No incorporar datos personales, información operativa restringida, ubicaciones 
 
 ## Cambios en la cartografía publicada
 
-`partidos.geojson` es una versión simplificada (mapshaper, 10 %) para visualización, con las islas ya unidas a su partido y el campo `codigo_indec`. No usar para mediciones ni análisis espacial: el original de ARBA está en `datos_originales/`.
+`partidos.geojson` es una versión simplificada (mapshaper, tolerancia de 30 m) para visualización, con las islas ya unidas a su partido y el campo `codigo_indec`. Se corrigieron las superposiciones y huecos que ARBA trae entre partidos vecinos, y `zonas_dc.geojson` sale de esos mismos contornos. No usar para mediciones ni análisis espacial: el original de ARBA está en `datos_originales/`.
