@@ -1,4 +1,7 @@
 // Alturas de ríos del INA. Las lee la misma tarea de GitHub que las alertas y quedan en la rama alertas-smn.
+// GitHub puede demorar esa tarea: si el archivo tiene más de 40 minutos, el visor pide los valores directo al INA.
+const INA = 'https://alerta.ina.gob.ar/geoserver/public2/wfs?service=WFS&version=2.0.0&request=GetFeature&typeNames=public2:ultimas_alturas_con_timeseries&outputFormat=application/json&propertyName=unid,valor,tendencia,fecha';
+const ARCHIVO_VIEJO = 40 * 60e3;
 const ESTADO_RIO = {
   evacuacion: {texto:'En nivel de evacuación o más', color:'#be1717'}, alerta: {texto:'En nivel de alerta', color:'#e87a1d'},
   normal: {texto:'Debajo del nivel de alerta', color:'#22a954'}, sinNivel: {texto:'Sin nivel de referencia', color:'#1f3464'}, viejo: {texto:'Sin dato reciente', color:'#9a9a9a'}
@@ -62,13 +65,29 @@ async function verEstacion(e) {
   if (casilla && !casilla.checked) { casilla.checked = true; casilla.dispatchEvent(new Event('change')); }
   setTimeout(() => grupoRios?.eachLayer(m => { if (m.idEstacion === e.id) m.openTooltip(); }), 500);
 }
+async function actualizarDesdeIna() {
+  const r = await fetch(INA, {signal: AbortSignal.timeout(25000)}); if (!r.ok) throw new Error('INA');
+  const nuevos = new Map((await r.json()).features.map(f => [f.properties.unid, f.properties])), ahora = Date.now();
+  let leidas = 0; // el nombre, el lugar y los niveles de cada estación salen del archivo
+  const estaciones = rios.estaciones.map(e => {
+    const n = nuevos.get(e.id), t = n && Date.parse(n.fecha);
+    if (!n || typeof n.valor !== 'number' || !(t <= ahora + 3600e3)) return e;
+    leidas++;
+    return t < Date.parse(e.fecha) ? e : {...e, altura: Math.round(n.valor * 100) / 100, tendencia: n.tendencia, fecha: n.fecha};
+  });
+  if (leidas < estaciones.length / 2) throw new Error('respuesta incompleta');
+  rios = {...rios, estaciones, leido: new Date(ahora).toISOString()};
+}
 async function leerRios() {
   try {
     const d = await leer(archivoRios);
     if (!Array.isArray(d.estaciones) || isNaN(new Date(d.leido))) throw new Error('formato');
-    rios = d;
+    if (!rios || new Date(d.leido) > new Date(rios.leido)) rios = d;
   } catch { /* queda la lectura anterior, con su hora */ }
   dibujarRios();
+  if (rios && Date.now() - new Date(rios.leido) > ARCHIVO_VIEJO) {
+    try { await actualizarDesdeIna(); dibujarRios(); } catch { /* idem */ }
+  }
 }
 function iniciarRios(c) { archivoRios = c.archivo; leerRios(); setInterval(leerRios, 10 * 60e3); }
 function capaRios() { grupoRios = L.layerGroup(); setTimeout(dibujarRios); return grupoRios; }

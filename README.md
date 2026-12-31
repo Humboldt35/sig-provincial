@@ -66,6 +66,7 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 
 La misma tarea lee con `scripts/alturas_rios.py` las últimas alturas que publica el INA y guarda `alturas_rios.json` en la rama `alertas-smn`. Incluye las escalas de Prefectura Naval de los ríos Paraná, Uruguay, Paraguay, Delta y Río de la Plata, y los sensores ubicados en la provincia. Si una de las dos fuentes falla, queda su lectura anterior y la tarea figura con error en **Actions**.
 
+- Si GitHub demora la tarea y el archivo tiene más de 40 minutos, el visor pide las alturas directo al INA. Con las alertas del SMN no se puede: su canal no admite lecturas desde otra página.
 - El color compara la altura con los niveles de alerta y evacuación de cada escala. Con más de 48 horas sin medir, la estación se muestra sin dato reciente.
 - El INA no indica una licencia para el servicio. Conviene pedirle confirmación: alerta@ina.gob.ar.
 
