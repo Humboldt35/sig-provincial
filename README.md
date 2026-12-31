@@ -62,6 +62,13 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 - Si el canal falla o viene vacío, el visor lo dice y no informa "sin alertas".
 - El manejo de las fallas del canal se basa en lo documentado por el [Observatorio Necochea](https://github.com/observatorio-necochea/mapa) (licencia MIT).
 
+## Alturas de ríos
+
+La misma tarea lee con `scripts/alturas_rios.py` las últimas alturas que publica el INA y guarda `alturas_rios.json` en la rama `alertas-smn`. Incluye las escalas de Prefectura Naval de los ríos Paraná, Uruguay, Paraguay, Delta y Río de la Plata, y los sensores ubicados en la provincia. Si una de las dos fuentes falla, queda su lectura anterior y la tarea figura con error en **Actions**.
+
+- El color compara la altura con los niveles de alerta y evacuación de cada escala. Con más de 48 horas sin medir, la estación se muestra sin dato reciente.
+- El INA no indica una licencia para el servicio. Conviene pedirle confirmación: alerta@ina.gob.ar.
+
 ## Fuentes y atribución
 
 - Límites de partidos: ARBA, Gobierno de la Provincia de Buenos Aires, catálogo Datos Abiertos PBA. Licencia informada: Creative Commons Atribución 4.0. Consultar metadatos y versión al descargar: https://catalogo.datos.gba.gob.ar/dataset/partidos

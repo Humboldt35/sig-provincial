@@ -121,7 +121,7 @@ document.getElementById('resetView').addEventListener('click', () => {
   search.value=''; results.innerHTML=''; guardarEstado();
 });
 
-// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, zonas (polígonos con número), wms (GeoServer), alertas (SMN, ver alertas.js).
+// Capas: se agregan en capas.json. Tipos: coropleta (colorea partidos con indicadores.json), poligono, punto, zonas (polígonos con número), wms (GeoServer), alertas (SMN, ver alertas.js), rios (INA, ver rios.js).
 // Sin tipo, se usa el comportamiento original (color fijo o por campo).
 const panel = document.getElementById('capas');
 const casillas = new Map(); // capa -> casilla
@@ -161,6 +161,7 @@ function rotuloPunto(c, p) {
 }
 async function crearCapa(c) {
   if (c.tipo === 'alertas') return capaAlertas();
+  if (c.tipo === 'rios') return capaRios();
   if (c.tipo === 'wms') return L.tileLayer.wms(c.servicio, {pane:'areas', layers:c.capa, format:'image/png', transparent:true, opacity:0.75});
   const datos = await leer(c.archivo);
   if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
@@ -206,6 +207,7 @@ function dibujarLeyenda() {
       agregar(caja, 'b', c.nombre); niveles.forEach(n => fila(COLOR_ALERTA[n], 'Severidad: ' + n.toLowerCase()));
       if (!niveles.length) agregar(caja, 'small', problemaAlertas() ? 'Sin datos confiables' : 'Ninguna en la provincia'); return;
     }
+    if (c.tipo === 'rios') { agregar(caja, 'b', c.nombre); Object.values(ESTADO_RIO).forEach(e => fila(e.color, e.texto, 'punto')); return; }
     if (c.tipo === 'wms') {
       agregar(caja, 'b', c.nombre); const m = agregar(caja, 'img'); m.alt = 'Referencias de ' + c.nombre; m.onerror = () => m.remove();
       m.src = c.servicio + '?' + new URLSearchParams({service:'WMS', version:'1.1.1', request:'GetLegendGraphic', format:'image/png', layer:c.capa}); return;
@@ -232,6 +234,7 @@ leer('capas.json').then(grupos => {
   coropletas = grupos.flatMap(g => g.capas).filter(c => c.tipo === 'coropleta');
   listarFuentes(grupos);
   const smn = grupos.flatMap(g => g.capas).find(c => c.tipo === 'alertas'); if (smn) iniciarAlertas(smn);
+  const rios = grupos.flatMap(g => g.capas).find(c => c.tipo === 'rios'); if (rios) iniciarRios(rios);
   // Los valores se leen al inicio porque también alimentan la ficha del partido.
   leer('indicadores.json').then(d => { indicadores = d; pintarPartidos(); dibujarTabla(); }).catch(() => {});
   grupos.forEach(g => {
