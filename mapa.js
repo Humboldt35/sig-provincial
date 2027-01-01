@@ -1,12 +1,15 @@
 const map = L.map('map', {zoomControl:true, scrollWheelZoom:true}).setView([-36.6,-60.2], 6);
-// Mapas de fondo. El del IGN es el oficial; sus límites se parecen más a los de ARBA que los de OpenStreetMap.
+// Mapas de fondo: se agregan en fondos.json. El primero es el que se ve al abrir.
 const credito = ' · Partidos: ARBA (CC BY 4.0), geometría simplificada';
-const fondos = {
-  'Argenmap (IGN)': L.tileLayer('https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG:3857@png/{z}/{x}/{-y}.png', {maxZoom:19, maxNativeZoom:18, attribution:'Instituto Geográfico Nacional' + credito}),
-  'OpenStreetMap': L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19, attribution:'&copy; OpenStreetMap contributors' + credito})
-};
-fondos['Argenmap (IGN)'].addTo(map);
-L.control.layers(fondos, null, {position:'topright'}).addTo(map);
+fetch('fondos.json', {cache:'no-cache'}).then(r => r.json()).then(lista => {
+  const selector = L.control.layers(null, null, {position:'topright'}).addTo(map);
+  lista.forEach((f, i) => {
+    const capas = f.capas.map((u, n) => L.tileLayer(u, {maxZoom:19, maxNativeZoom:(!n && f.zoomMaximo) || 18, attribution:f.credito + credito}));
+    const fondo = capas.length > 1 ? L.layerGroup(capas) : capas[0];
+    capas.forEach((c, n) => c.setZIndex(n + 1)); selector.addBaseLayer(fondo, f.nombre); if (!i) fondo.addTo(map);
+    fondo.on('add', () => { Object.assign(styleDefault, f.limites ? {color:f.limites, weight:1.6, fillOpacity:0.04} : {color:'#4f7f86', weight:1.15, fillOpacity:0.24}); pintarPartidos(); });
+  });
+}).catch(e => console.info('SIG Provincial: no se pudo leer fondos.json', e.message));
 
 const provinceBounds = L.latLngBounds([[-41.2,-63.5],[-33.2,-56.5]]);
 const styleDefault = {color:'#4f7f86', weight:1.15, opacity:0.9, fillColor:'#cae7ea', fillOpacity:0.24};
@@ -24,7 +27,7 @@ const formato = (v, c) => v == null ? c.sinDato : v.toLocaleString('es-AR', {min
 const valor = (feature, c) => indicadores?.[feature.properties.codigo_indec]?.[c.indicador] ?? null;
 function estiloPartido(feature) {
   const zonas = capaZonas();
-  if (!coropleta) return zonas ? {color:'#7d7d7d', weight:0.9, opacity:1, fillColor:zonas.colores[feature.properties[zonas.campo]], fillOpacity:0.85} : styleDefault;
+  if (!coropleta) return zonas ? {color:'#7d7d7d', weight:0.9, opacity:1, fillOpacity:0} : styleDefault;
   const v = valor(feature, coropleta);
   const i = coropleta.cortes.filter(k => v >= k).length;
   return {color:'#333333', weight:0.8, opacity:0.9, fillColor: v == null ? '#ffffff' : coropleta.colores[i], fillOpacity: v == null ? 0.6 : 0.8};
@@ -38,7 +41,7 @@ function mostrarFicha(feature) {
   alertasDePartido(p.codigo_indec).forEach(a => { const e = agregar(avisos, 'p', `${a.tipo} del SMN: ${a.titular || a.evento}. ${periodo(a)}.`); e.style.borderColor = COLOR_ALERTA[a.severidad] || '#838383'; });
   if (indicadores) coropletas.forEach(c => { agregar(dl, 'dt', c.nombre); agregar(dl, 'dd', formato(valor(feature, c), c)); });
 }
-function pintarPartidos() {
+function pintarPartidos() { rellenoZonas?.setStyle({fillOpacity: coropleta ? 0 : 0.85});
   if (!partyLayer) return;
   partyLayer.setStyle(estiloPartido);
   if (selectedLayer) { selectedLayer.setStyle(estiloElegido()); selectedLayer.bringToFront(); mostrarFicha(selectedLayer.feature); }
@@ -153,6 +156,46 @@ function restaurarEstado() {
 Object.assign(map.createPane('areas').style, {zIndex:420, pointerEvents:'none'});
 const lienzo = L.canvas({pane:'areas'});
 map.createPane('puntos').style.zIndex = 450;
+// El color de las zonas va debajo de los partidos.
+Object.assign(map.createPane('relleno').style, {zIndex:390, pointerEvents:'none'});
+const lienzoRelleno = L.canvas({pane:'relleno'});
+let rellenoZonas = null;
+const ROMANOS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
+const numeroZona = v => { const t = String(v ?? '').trim().toUpperCase().replace(/^ZONA\s*/, ''); return /^\d+(\.0+)?$/.test(t) ? ROMANOS[parseInt(t, 10)] || t : t; };
+const anillos = g => g.type === 'Polygon' ? [g.coordinates[0]] : g.type === 'MultiPolygon' ? g.coordinates.map(p => p[0]) : [];
+// Busca el campo de la zona (el de capas.json o, si no está, uno cuyos valores sean todos números de zona) y revisa las coordenadas.
+function prepararZonas(c, datos) {
+  datos.features = (datos.features || []).filter(f => f.geometry && anillos(f.geometry).length);
+  if (!datos.features.length) throw new Error('el archivo no tiene polígonos');
+  const [x, y] = anillos(datos.features[0].geometry)[0][0];
+  if (Math.abs(x) > 180 || Math.abs(y) > 90) throw new Error('exportala en EPSG:4326');
+  const campos = Object.keys(datos.features[0].properties || {}), esZona = k => datos.features.every(f => c.colores[numeroZona(f.properties[k])]);
+  const campo = campos.find(k => k.toLowerCase() === c.campo.toLowerCase() && esZona(k)) || campos.find(k => /zona/i.test(k) && esZona(k)) || campos.find(k => typeof datos.features[0].properties[k] === 'string' && esZona(k));
+  if (!campo) throw new Error(`falta el campo ${c.campo}, con valores de I a XII`);
+  datos.features.forEach(f => { f.properties.zona = numeroZona(f.properties[campo]); });
+}
+// Un número por zona y otro por cada parte separada que tenga al menos el 10 % de la parte mayor.
+function rotulosDeZonas(datos) {
+  if (datos.features.every(f => Array.isArray(f.properties.rotulos))) return datos.features.flatMap(f => f.properties.rotulos.map(p => [p, f.properties.zona]));
+  const area = a => Math.abs(a.reduce((t, p, i) => { const q = a[(i + 1) % a.length]; return t + p[0] * q[1] - q[0] * p[1]; }, 0) / 2), zonas = {};
+  datos.features.forEach(f => anillos(f.geometry).forEach(a => (zonas[f.properties.zona] ||= []).push([area(a), a])));
+  return Object.entries(zonas).flatMap(([zona, partes]) => { const mayor = Math.max(...partes.map(p => p[0])); return partes.filter(p => p[0] >= mayor * 0.1).map(p => [centroVisual(p[1]), zona]); });
+}
+// Punto interior más alejado del borde, sobre una grilla: alcanza para ubicar un rótulo.
+function centroVisual(anillo) {
+  const a = anillo.filter((_, i) => i % Math.ceil(anillo.length / 400) === 0), xs = a.map(p => p[0]), ys = a.map(p => p[1]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), dx = Math.max(...xs) - x0, dy = Math.max(...ys) - y0; let mejor = [-1, y0 + dy / 2, x0 + dx / 2];
+  for (let i = 1; i < 30; i++) for (let j = 1; j < 30; j++) {
+    const x = x0 + dx * i / 30, y = y0 + dy * j / 30; let dentro = false, d = Infinity;
+    a.forEach((p, k) => {
+      const q = a[(k + 1) % a.length], ux = q[0] - p[0], uy = q[1] - p[1];
+      if ((p[1] > y) !== (q[1] > y) && x < ux * (y - p[1]) / uy + p[0]) dentro = !dentro;
+      const t = Math.max(0, Math.min(1, ((x - p[0]) * ux + (y - p[1]) * uy) / (ux * ux + uy * uy || 1))); d = Math.min(d, Math.hypot(p[0] + t * ux - x, p[1] + t * uy - y));
+    });
+    if (dentro && d > mejor[0]) mejor = [d, y, x];
+  }
+  return [mejor[1], mejor[2]];
+}
 function agregar(padre, etiqueta, texto) {
   const e = document.createElement(etiqueta); e.textContent = texto || ''; padre.appendChild(e); return e;
 }
@@ -169,8 +212,10 @@ async function crearCapa(c) {
   const datos = await leer(c.archivo);
   if (c.tipo === 'poligono') return L.geoJSON(datos, {pane:'areas', interactive:false, style: f => { const color = c.colores?.[f.properties[c.campo]] || c.color; return {renderer:lienzo, color, weight: c.grosor || 0.8, fillColor:color, fillOpacity:0.55}; }});
   if (c.tipo === 'zonas') {
-    // El color va en los partidos (estiloPartido); acá, el límite de cada zona, su número y los nombres de partidos que entran.
-    const numeros = datos.features.flatMap(f => f.properties.rotulos.map(p => L.tooltip(p, {permanent:true, direction:'center', className:'rotulo', content:f.properties[c.campo]})));
+    // Color y límite salen del archivo de zonas. Se puede reemplazar por uno exportado de QGIS: basta un campo con el número de zona.
+    prepararZonas(c, datos);
+    const nombresPartidos = await leer('nombres_partidos.json');
+    const numeros = rotulosDeZonas(datos).map(([p, zona]) => L.tooltip(p, {permanent:true, direction:'center', className:'rotulo', content:zona}));
     const nombres = L.layerGroup();
     const ubicar = () => {
       nombres.clearLayers();
@@ -178,14 +223,15 @@ async function crearCapa(c) {
       const grados = map.getSize().x / (map.getBounds().getEast() - map.getBounds().getWest());
       const puntos = numeros.map(n => map.latLngToLayerPoint(n.getLatLng()));
       parties.forEach(f => {
-        const [lat, lon, ancho] = datos.nombres[f.properties.codigo_indec], nombre = getPartyName(f), mitad = nombre.length * 3.2;
+        const [lat, lon, ancho] = nombresPartidos[f.properties.codigo_indec], nombre = getPartyName(f), mitad = nombre.length * 3.2;
         if (ancho * grados < mitad * 2 + 4) return;
         const q = map.latLngToLayerPoint([lat, lon]), choca = puntos.some(n => Math.abs(n.x - q.x) < mitad + 14 && Math.abs(n.y - q.y) < 17);
         nombres.addLayer(L.tooltip([lat, lon], {permanent:true, direction:'center', className:'rotulo-partido', content:nombre, offset:[0, choca ? 17 : 0]}));
       });
     };
     const limites = L.geoJSON(datos, {pane:'areas', interactive:false, style: () => ({renderer:lienzo, color:c.color, weight:2.6, lineJoin:'round', fill:false})});
-    const grupo = L.layerGroup([limites, nombres, ...numeros]);
+    rellenoZonas = L.geoJSON(datos, {pane:'relleno', interactive:false, style: f => ({renderer:lienzoRelleno, stroke:false, fillColor:c.colores[f.properties.zona] || '#dddddd', fillOpacity: coropleta ? 0 : 0.85})});
+    const grupo = L.layerGroup([rellenoZonas, limites, nombres, ...numeros]);
     grupo.on('add', () => { ubicar(); map.on('zoomend', ubicar); }).on('remove', () => map.off('zoomend', ubicar));
     return grupo;
   }
@@ -271,7 +317,7 @@ Promise.all([leer('capas.json'), documentoListo]).then(([grupos]) => {
         try {
           if (!capa) capa = await crearCapa(c);
           if (i.checked) { capa.addTo(map); if (c.tipo) activas.add(c); if (c.tipo === 'zonas') pintarPartidos(); dibujarLeyenda(); guardarEstado(); }
-        } catch { i.checked = false; l.lastChild.textContent = c.nombre + ' (no se pudo cargar)'; }
+        } catch (e) { i.checked = false; l.lastChild.textContent = `${c.nombre} (no se pudo cargar${c.tipo === 'zonas' ? ': ' + e.message : ''})`; }
       });
     });
   });

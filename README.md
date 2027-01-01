@@ -5,7 +5,7 @@ Primera estructura del visor web para la Provincia de Buenos Aires.
 ## Qué incluye esta versión
 
 - Interfaz inicial adaptable a escritorio y celular.
-- Mapas de fondo Argenmap (IGN) y OpenStreetMap, a elección, mediante Leaflet.
+- Mapas de fondo a elección (Argenmap, satélite, OpenStreetMap), mediante Leaflet.
 - Panel lateral con buscador de partidos.
 - Selección de polígonos, resaltado y zoom automático.
 - Estructura preparada para incorporar capas temáticas.
@@ -53,6 +53,27 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 - `nota`: aclaración que se ve con el botón **i** de la capa y en la vista **Metodología**.
 - `"archivo": null`: la capa figura como "en preparación".
 
+## Reemplazar la capa de zonas de Defensa Civil
+
+1. En QGIS, disolver los polígonos por zona (**Vectorial → Herramientas de geoproceso → Disolver**) para que haya uno por zona.
+2. Dejar un campo `zona_dc` con el número de zona, de `I` a `XII` (también acepta 1 a 12).
+3. **Exportar → Guardar objetos como**: formato GeoJSON, nombre `zonas_dc.geojson`, SRC **EPSG:4326**, `COORDINATE_PRECISION` 5.
+4. Subir el archivo a la raíz del repositorio con ese mismo nombre. El color, el límite y el número salen del archivo.
+
+Si los polígonos vienen de OpenStreetMap, su licencia (ODbL) exige el crédito «© colaboradores de OpenStreetMap» en la vista **Metodología**.
+
+El contorno gris de cada partido sale de `partidos.geojson`, y los nombres, de `nombres_partidos.json`.
+
+## Agregar un mapa de fondo
+
+Los mapas de fondo están en `fondos.json`; el primero es el que se ve al abrir. Cada uno lleva `nombre`, `credito` y `capas` (una o más direcciones de teselas XYZ con `https`; si el servicio es TMS, se usa `{-y}`). Son opcionales `zoomMaximo` (el de la primera dirección) y `limites`, el color de los contornos de partidos sobre fondos oscuros.
+
+```json
+{"nombre": "Nombre visible", "capas": ["https://servidor/{z}/{x}/{y}.png"], "credito": "Organismo"}
+```
+
+Antes de sumar uno, revisar que sus condiciones de uso permitan mostrarlo en un sitio público.
+
 ## Alertas del SMN
 
 `.github/workflows/alertas-smn.yml` lee cada media hora el canal de alertas del SMN con `scripts/alertas_smn.py` y guarda el resultado en la rama `alertas-smn`, que contiene un solo archivo y se reemplaza en cada lectura. No modifica `main`.
@@ -78,7 +99,7 @@ La misma tarea lee con `scripts/alturas_rios.py` las últimas alturas que public
 ## Fuentes y atribución
 
 - Límites de partidos: ARBA, Gobierno de la Provincia de Buenos Aires, catálogo Datos Abiertos PBA. Licencia informada: Creative Commons Atribución 4.0. Consultar metadatos y versión al descargar: https://catalogo.datos.gba.gob.ar/dataset/partidos
-- Mapas de fondo: Argenmap, Instituto Geográfico Nacional (https://www.ign.gob.ar), y © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
+- Mapas de fondo: Argenmap, Instituto Geográfico Nacional (https://www.ign.gob.ar); EOxCloudless 2025, de EOX, con datos de Copernicus Sentinel-2 (https://cloudless.eox.at, CC BY-NC-SA 4.0, uso no comercial); y © OpenStreetMap contributors (https://www.openstreetmap.org/copyright).
 - Biblioteca de mapas: Leaflet 1.9.4. https://leafletjs.com/
 - Lectura de shapefiles: shpjs 6.1.0 (`vendor/`). https://github.com/calvinmetcalf/shapefile-js
 
