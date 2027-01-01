@@ -235,7 +235,7 @@ async function crearCapa(c) {
     grupo.on('add', () => { ubicar(); map.on('zoomend', ubicar); }).on('remove', () => map.off('zoomend', ubicar));
     return grupo;
   }
-  if (c.tipo === 'punto') return L.geoJSON(datos, {pointToLayer:(f, p) => marca(p, c.color, c.icono).bindTooltip(rotuloPunto(c, f.properties))});
+  if (c.tipo === 'punto') return capaPuntos(c, datos);
   return L.geoJSON(datos, {interactive: !c.colores,
     style: f => c.colores ? {color: c.color, weight: 2, fillColor: c.colores[f.properties[c.campo]], fillOpacity: 0.6} : {color: c.color, weight: 2},
     onEachFeature: (f, l) => { if (c.campo) l.bindTooltip(f.properties[c.campo], {permanent: true, direction: 'center', className: 'rotulo'}); },

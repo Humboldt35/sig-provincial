@@ -291,14 +291,14 @@
   ]
  },
  {
-  "grupo": "Capacidades de respuesta",
+  "grupo": "Salud",
   "capas": [
    {
     "nombre": "Hospitales y centros con internación",
     "tipo": "punto",
     "icono": "hospital",
     "archivo": "capas/hospitales.geojson",
-    "color": "#22a954",
+    "color": "#22853f",
     "campos": [
      [
       "n",
@@ -319,6 +319,644 @@
     "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
     "nota": "290 establecimientos públicos generales con internación. No incluye el sector privado, los centros de atención primaria ni la cantidad de camas."
    },
+   {
+    "nombre": "Centros de atención primaria",
+    "tipo": "punto",
+    "icono": "atencion",
+    "archivo": "capas/salud_caps.geojson",
+    "color": "#0b7f6f",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "d",
+      "Dependencia"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "mayo de 2025",
+    "descargado": "31/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
+    "nota": "2.146 CAPS, policonsultorios y consultorios. Solo establecimientos públicos."
+   },
+   {
+    "nombre": "Salud mental y consumos problemáticos",
+    "tipo": "punto",
+    "icono": "salud_mental",
+    "archivo": "capas/salud_salud_mental.geojson",
+    "color": "#a03472",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "t",
+      "Tipo"
+     ],
+     [
+      "d",
+      "Dependencia"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "mayo de 2025",
+    "descargado": "31/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
+    "nota": "196 centros de atención, de día y residenciales. Solo establecimientos públicos."
+   },
+   {
+    "nombre": "Residencias de adultos mayores",
+    "tipo": "punto",
+    "icono": "mayores",
+    "archivo": "capas/salud_mayores.geojson",
+    "color": "#8a5a00",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "t",
+      "Tipo"
+     ],
+     [
+      "d",
+      "Dependencia"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "mayo de 2025",
+    "descargado": "31/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
+    "nota": "150 residencias y hogares. Solo establecimientos públicos. No incluye los geriátricos privados."
+   },
+   {
+    "nombre": "Rehabilitación y discapacidad",
+    "tipo": "punto",
+    "icono": "discapacidad",
+    "archivo": "capas/salud_rehabilitacion.geojson",
+    "color": "#2f5fa8",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "t",
+      "Tipo"
+     ],
+     [
+      "d",
+      "Dependencia"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "mayo de 2025",
+    "descargado": "31/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
+    "nota": "40 establecimientos. Solo establecimientos públicos."
+   },
+   {
+    "nombre": "Vacunatorios",
+    "tipo": "punto",
+    "icono": "vacunas",
+    "archivo": "capas/salud_vacunatorios.geojson",
+    "color": "#5b7f1c",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "d",
+      "Dependencia"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "mayo de 2025",
+    "descargado": "31/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
+    "nota": "52 vacunatorios registrados como establecimiento aparte. Muchos centros de atención primaria y hospitales también vacunan y no figuran acá."
+   },
+   {
+    "nombre": "Laboratorios y especialidades",
+    "tipo": "punto",
+    "icono": "especialidades",
+    "archivo": "capas/salud_especialidades.geojson",
+    "color": "#b3261e",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "t",
+      "Tipo"
+     ],
+     [
+      "d",
+      "Dependencia"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "mayo de 2025",
+    "descargado": "31/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
+    "nota": "42 establecimientos de cirugía ambulatoria, análisis clínicos, diálisis, diagnóstico por imágenes y bancos de sangre. Solo establecimientos públicos."
+   },
+   {
+    "nombre": "Centros de zoonosis",
+    "tipo": "punto",
+    "icono": "zoonosis",
+    "archivo": "capas/salud_zoonosis.geojson",
+    "color": "#6b4a2f",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "d",
+      "Dependencia"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0)",
+    "fecha": "mayo de 2025",
+    "descargado": "31/12/2026",
+    "url": "https://catalogo.datos.gba.gob.ar/dataset/establecimientos-salud",
+    "nota": "37 centros. Solo establecimientos públicos."
+   }
+  ]
+ },
+ {
+  "grupo": "Educación",
+  "capas": [
+   {
+    "nombre": "Nivel inicial",
+    "tipo": "punto",
+    "icono": "inicial",
+    "archivo": "capas/edu_inicial.geojson",
+    "color": "#c2570c",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "5.669 jardines de infantes y maternales, estatales y privados. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Nivel primario",
+    "tipo": "punto",
+    "icono": "primaria",
+    "archivo": "capas/edu_primaria.geojson",
+    "color": "#1f5fbf",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "5.872 escuelas primarias, estatales y privadas. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Nivel secundario",
+    "tipo": "punto",
+    "icono": "secundaria",
+    "archivo": "capas/edu_secundaria.geojson",
+    "color": "#6a3fa0",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "4.251 escuelas secundarias, estatales y privadas. Las técnicas y agrarias van en su propia capa. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Secundaria técnica y agraria",
+    "tipo": "punto",
+    "icono": "tecnica",
+    "archivo": "capas/edu_tecnica.geojson",
+    "color": "#3d4f5c",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "516 escuelas técnicas, agrarias y centros de educación para la producción total. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Nivel superior",
+    "tipo": "punto",
+    "icono": "superior",
+    "archivo": "capas/edu_superior.geojson",
+    "color": "#1f3464",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "766 institutos de formación docente, técnica y artística. No incluye universidades. Se filtró la capa estatal del servicio, que hoy mezcla todos los niveles. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Educación especial",
+    "tipo": "punto",
+    "icono": "especial",
+    "archivo": "capas/edu_especial.geojson",
+    "color": "#a0296b",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "o",
+      "Oferta"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "693 establecimientos. La oferta reúne los niveles y trayectos que dicta cada uno; la matrícula es la suma."
+   },
+   {
+    "nombre": "Educación de adultos",
+    "tipo": "punto",
+    "icono": "adultos",
+    "archivo": "capas/edu_adultos.geojson",
+    "color": "#7a5c00",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "o",
+      "Oferta"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "1.633 establecimientos de primaria, secundaria y Plan FinEs. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Formación profesional",
+    "tipo": "punto",
+    "icono": "formacion",
+    "archivo": "capas/edu_formacion_profesional.geojson",
+    "color": "#8c3b1f",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "535 centros. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Educación artística",
+    "tipo": "punto",
+    "icono": "arte",
+    "archivo": "capas/edu_artistica.geojson",
+    "color": "#b0207f",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "o",
+      "Oferta"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "159 establecimientos con talleres, ciclos y secundaria artística. Los de nivel superior están en esa capa. La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Centros de educación física",
+    "tipo": "punto",
+    "icono": "deporte",
+    "archivo": "capas/edu_fisica.geojson",
+    "color": "#1d7a3a",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "198 centros (CEF). La matrícula es la que informa el servicio para cada establecimiento."
+   },
+   {
+    "nombre": "Centros de educación complementaria",
+    "tipo": "punto",
+    "icono": "complementaria",
+    "archivo": "capas/edu_complementaria.geojson",
+    "color": "#0c6f8a",
+    "campos": [
+     [
+      "n",
+      ""
+     ],
+     [
+      "g",
+      "Gestión"
+     ],
+     [
+      "m",
+      "Matrícula"
+     ],
+     [
+      "d",
+      "Dirección"
+     ],
+     [
+      "l",
+      "Localidad"
+     ],
+     [
+      "p",
+      "Partido"
+     ]
+    ],
+    "fuente": "Dirección General de Cultura y Educación, Mapa Escolar",
+    "fecha": "ciclo 2026",
+    "descargado": "31/12/2026",
+    "url": "https://mapaescolar.abc.gob.ar/",
+    "nota": "187 centros (CEC). La matrícula es la que informa el servicio para cada establecimiento."
+   }
+  ]
+ },
+ {
+  "grupo": "Capacidades de respuesta",
+  "capas": [
    {
     "nombre": "Cuarteles de bomberos",
     "tipo": "punto",
