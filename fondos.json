@@ -1,0 +1,42 @@
+[
+ {
+  "nombre": "Argenmap (IGN)",
+  "capas": [
+   "https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/capabaseargenmap@EPSG:3857@png/{z}/{x}/{-y}.png"
+  ],
+  "credito": "Instituto Geográfico Nacional"
+ },
+ {
+  "nombre": "Argenmap gris (IGN)",
+  "capas": [
+   "https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_gris@EPSG:3857@png/{z}/{x}/{-y}.png"
+  ],
+  "credito": "Instituto Geográfico Nacional"
+ },
+ {
+  "nombre": "Argenmap topográfico (IGN)",
+  "capas": [
+   "https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_topo@EPSG:3857@png/{z}/{x}/{-y}.png"
+  ],
+  "credito": "Instituto Geográfico Nacional",
+  "limites": "#ffffff"
+ },
+ {
+  "nombre": "Satélite 2025 (Sentinel-2)",
+  "capas": [
+   "https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2025_3857/default/g/{z}/{y}/{x}.jpg",
+   "https://wms.ign.gob.ar/geoserver/gwc/service/tms/1.0.0/mapabase_hibrido@EPSG:3857@png/{z}/{x}/{-y}.png"
+  ],
+  "credito": "<a href=\"https://cloudless.eox.at\">EOxCloudless</a>, de <a href=\"https://eox.at\">EOX IT Services GmbH</a> (contiene datos modificados de Copernicus Sentinel 2025), <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA 4.0</a> · Rótulos: Instituto Geográfico Nacional",
+  "limites": "#ffffff",
+  "zoomMaximo": 14
+ },
+ {
+  "nombre": "OpenStreetMap",
+  "capas": [
+   "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+  ],
+  "credito": "&copy; OpenStreetMap contributors",
+  "zoomMaximo": 19
+ }
+]
