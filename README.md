@@ -47,11 +47,17 @@ Las capas se definen en `capas.json`. Cada una lleva `fuente`, `fecha`, `descarg
 - `"tipo": "coropleta"`: colorea los partidos con el campo `indicador` de `indicadores.json` (valores por `codigo_indec`). `cortes` define los rangos y `colores` lleva un color más que `cortes`. Se muestra una por vez.
 - `"tipo": "poligono"` y `"tipo": "punto"`: archivos GeoJSON de la carpeta `capas/`.
   Los polígonos y líneas pueden llevar `campo` y `colores` para pintar por categoría, por ejemplo `"campo": "peligro", "colores": {"Alta": "#be1717", "Media": "#e0746c"}`, y `grosor` para el ancho de línea.
-  Los puntos pueden llevar `"icono"`: `bomberos`, `hospital` o `puerto`. Los dibujos están en `iconos.js`; ahí se agregan otros. Sin ícono se ve un círculo de color. Desde el zoom 8, los que se pisan se corren hasta un ancho de ícono; el dato no cambia de lugar.
+  Los puntos pueden llevar `"icono"`: `bomberos`, `hospital`, `puerto`, `atencion`, `vacunas`, `inicial`, `primaria`, `secundaria` y otros. Los dibujos están en `iconos.js`; ahí se agregan más. Los de Salud y Educación son de [Maki](https://github.com/mapbox/maki) y [Temaki](https://github.com/rapideditor/temaki) (CC0). Con más de 350 puntos en pantalla, la capa se ve como puntos chicos hasta acercar el mapa. Sin ícono se ve un círculo de color. Desde el zoom 8, los que se pisan se corren hasta un ancho de ícono; el dato no cambia de lugar.
   Los archivos van en GeoJSON, coordenadas WGS 84 (EPSG:4326), simplificados y sin datos personales ni información reservada.
 - `"tipo": "wms"`: capa de un GeoServer u otro servicio WMS con `https`. Lleva `servicio` (dirección) y `capa` (nombre). GitHub Pages no puede alojar GeoServer: necesita un servidor propio.
 - `nota`: aclaración que se ve con el botón **i** de la capa y en la vista **Metodología**.
 - `"archivo": null`: la capa figura como "en preparación".
+
+## Salud y Educación
+
+- **Salud** (`capas/salud_*.geojson` y `capas/hospitales.geojson`): establecimientos públicos 2025 del Ministerio de Salud, en Datos Abiertos PBA (CC BY 4.0). No están las unidades móviles ni los servicios de traslado, porque no tienen lugar fijo.
+- **Educación** (`capas/edu_*.geojson`): WFS del Mapa Escolar, `https://mapaescolar.abc.gob.ar/me/wfs`. El mismo organismo publica sus establecimientos en Datos Abiertos PBA con licencia CC BY 4.0. Se unen las capas estatales y privadas, y no se copian teléfonos ni correos. La capa `nivel_superior_gestion_estatal` trae todos los niveles: hay que filtrar por `nivel = Nivel Superior`.
+- Son copias: no se actualizan solas.
 
 ## Reemplazar la capa de zonas de Defensa Civil
 
